@@ -166,6 +166,17 @@ not see the faint outlined ones. \todo{check wording}}
 \end{figure}
 
 \subsection{What the pilot sees}
+The focus of this proejct was in understanding the impacts of letting our robot learner only see a subset of the full game state. This was implemented by only letting the learner see k = 5 of the 20 avalible asteroid spots. (At any given point the astroid field could have upwards of 40 astroids in the game field, but this value varied based on random seeding. Bounding it to the 20 nearest astroids to the ship before k = 5 filtering ensured a stable baseline for all tests). The k=5 value was chosen from validation tests of k = 1, 2, 3, 5, and 10. k = 5 balanced meaningful pruning behavior without losing too much data.
+
+To gather human data regarding which astroids mattered most, a person watched a replay of a real game run, pausing at given frames, and manually selecting the astroids deemed "most important" to determining how the pilot should behave next, with a 1 hot encoding. 103 frames were marked over 9 runs. 10 frames were marked by two different people to give an idea of agreement. The process of marking these frames was tedious work, as the frame marking app required scrubbing several frames before and after to get a sense of movement of the ship and asteroids, and asteroids far from the ship moving quickly towards it were often difficult to notice. With more time, more human data here may help refine our findings.
+
+After accumulating human marking data, we created a "focus" model intended to mimic how a human pilot would choose to focus on particual astroids by performed logistic regression on 12 inputs per game state: An astroid's position (x,y), velocity (x,y), radius, distance from ship (now), time and distance of closest approach (calculated when astroid is at it's nearest point to the ship, assuming no accelerations) and the rank of those two values (stored as 1/(1+rank)), and the ship's velocity (x,y). As the focus was on the astroids, some ship parameters (such as position, heading, and distances from walls) were not included in the astroid regression. Ship direction is incorrectly captured as a relative value from a given astroid, but including the other parameters as inputs could provide useful inisght for future testing.
+
+The pilots were then trained and flown on this focus model using the 5 asteroids with the highest focus rating. For comparision, similar pruning of the astroid field down to 5 visible astroids was performed with the following criteria:
+Focus filter: The 5 astroids show are the onese that return the highest value when scored under the 12 critieria focus model, updated on each frame
+Closest now filter: The 5 astroids that are closest to the ship at a given moment, updated each frame
+Random filter: 5 astroids randomly selected from the game field, updated on each frame
+
 % Observation: ship (8 numbers: vx, vy, heading cos/sin, 4 wall gaps) + K = 20 nearest
 % asteroids x 8 numbers (dx, dy, dvx, dvy, r, t*, d_min, gap) + a visible flag per slot.
 % t* = time of closest approach, d_min = predicted miss distance over a 2.5 s look-ahead.
