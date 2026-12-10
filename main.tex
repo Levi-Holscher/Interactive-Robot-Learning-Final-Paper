@@ -25,6 +25,7 @@
 \usepackage{xcolor}
 \usepackage{pgfplots}      % draws the bar chart from numbers in this file
 \pgfplotsset{compat=1.17}
+\usetikzlibrary{positioning,arrows.meta}   % for the pipeline diagram (Fig. 2)
 
 % \todo{...} shows red text in the PDF so nothing gets forgotten. Delete before submitting.
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
@@ -151,9 +152,16 @@ only 2.1 hits per run, because hits do not end a run.
 
 \begin{figure}[t]
 \centering
-\figbox{0.9\columnwidth}{4cm}{Game screenshot: ship, asteroids, walls, goal line}
-% When ready: \includegraphics[width=\columnwidth]{figures/game.png}
-\caption{\todo{Caption: the asteroid game.}}
+% Pictures made by make_paper_figures.py in the code repo (a real frame of a human demo).
+\includegraphics[height=4.8cm]{figures/game_full.png}\hfill
+\includegraphics[height=4.8cm]{figures/game_pruned.png}\\[2pt]
+\makebox[0.34\columnwidth]{\footnotesize (a) Whole field}\hfill
+\makebox[0.62\columnwidth]{\footnotesize (b) What a pruned pilot sees}
+\caption{The asteroid game, one moment of a human demonstration. (a) The ship (white,
+with its path so far and a line showing where it will be in 1\,s) must reach the green
+goal line without leaving through the red walls; grey circles are asteroids. (b) Close-up
+of the white box: the focus model keeps the 5 asteroids ringed in green; the pilot does
+not see the faint outlined ones. \todo{check wording}}
 \label{fig:game}
 \end{figure}
 
@@ -212,10 +220,32 @@ only 2.1 hits per run, because hits do not end a run.
 
 \begin{figure}[t]
 \centering
-\figbox{0.9\columnwidth}{3.5cm}{Pipeline diagram: demos $\rightarrow$ observation
-$\rightarrow$ (pruning rule keeps 5) $\rightarrow$ pilot; marks $\rightarrow$ focus model
-$\rightarrow$ pruning rule; pilot flies $\rightarrow$ human corrections $\rightarrow$ pilot}
-\caption{\todo{Caption: overview of the pipeline.}}
+\begin{tikzpicture}[
+    node distance=5mm and 7mm, >={Stealth[length=2mm]},
+    box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+                text width=3.0cm, minimum height=9mm, inner sep=3pt},
+    human/.style={box, fill=green!12},
+    learned/.style={box, fill=blue!10}]
+\node[human] (demos) {Human flying\\demonstrations};
+\node[box, below=of demos] (obs) {Observation:\\20 nearest asteroids};
+\node[learned, below=of obs] (prune) {Pruning rule\\keeps 5 asteroids};
+\node[learned, below=of prune] (pilot) {Pilot (neural net)\\trained on pruned view};
+\node[human, right=of obs] (marks) {Human marks on\\paused frames};
+\node[learned, below=of marks] (focus) {Focus model};
+\node[human, right=of pilot] (corr) {Human takes over\\while the pilot flies\\(HG-DAgger)};
+\draw[->] (demos) -- (obs);
+\draw[->] (obs) -- (prune);
+\draw[->] (prune) -- (pilot);
+\draw[->] (marks) -- (focus);
+\draw[->] (focus) -- node[above, font=\scriptsize] {ranks} (prune);
+\draw[->] (pilot) -- (corr);
+\draw[->] (corr.east) -- ++(3mm,0) |- node[pos=0.75, above, font=\scriptsize]
+    {corrections added to training data} (demos.east);
+\end{tikzpicture}
+\caption{How the pieces fit. Green: human input; blue: learned or chosen by a rule. The
+pruning rule is the focus model or one of the comparison rules (min approach, closest
+now, random). Behavior cloning uses only the left column; HG-DAgger adds the loop on the
+right. \todo{check wording}}
 \label{fig:pipeline}
 \end{figure}
 
@@ -347,8 +377,31 @@ is best. Dashed lines: scripted autopilot and human demonstrations (other fields
 
 \begin{figure}[t]
 \centering
-\figbox{0.9\columnwidth}{4cm}{Score by HG-DAgger round, with the equal-ticks control}
-\caption{\todo{Caption: HG-DAgger rounds.}}
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=\columnwidth, height=5cm,
+    bar width=22pt,
+    ymin=-1000, ymax=0,
+    ylabel={Score (higher is better)},
+    symbolic x coords={r0,ctrl,r3},
+    xtick=data,
+    xticklabels={{Round 0\\(demos only)}, {Demos + 6,900\\extra demo ticks}, {Round 3: demos +\\6,898 correction ticks}},
+    xticklabel style={font=\footnotesize, align=center},
+    yticklabel style={font=\footnotesize},
+    enlarge x limits=0.25,
+    axis x line*=top,
+    error bars/y dir=both, error bars/y explicit,
+]
+% Validation fields, sees-all pilot, 10 pilots each, corrections/extra ticks counted 3x.
+% results/dagger_rounds_10p.csv and results/dagger_control_10p.csv in the code repo.
+\addplot+[fill=blue!55, draw=blue!70!black, error bars/error bar style={black}]
+  coordinates {(r0,-772) +- (0,59) (ctrl,-798) +- (0,78) (r3,-273) +- (0,60)};
+\end{axis}
+\end{tikzpicture}
+\caption{Where the HG-DAgger gain comes from (100 validation fields, 10 pilots each,
+95\% intervals; pilots see every asteroid). Adding about as many ordinary demonstration
+ticks as there were corrections does not help; the corrections do. \todo{check wording}}
 \label{fig:dagger}
 \end{figure}
 
