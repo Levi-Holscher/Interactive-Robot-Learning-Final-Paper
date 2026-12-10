@@ -274,7 +274,19 @@ A neural network with 193 inputs (Table~\ref{tab:inputs}), one hidden layer of 6
 % Pruned versions: the same data (demos + corrections), pruned by each rule. Be honest:
 % the corrections were collected while the pilot saw every asteroid, so this is "pruned
 % pilots trained on the HG-DAgger data", not a separate correction run per rule.
-\todo{HG-DAgger procedure.}
+
+Because behavior clonign only sees states that the human demonstrators visit, covariate shift is inevitable, with the robot pilot gradually making poorer and poorer decisions as it drifits into states it has not seen, and thus reciving less usefel data from those states in a positive feedback loop. This effect is mitigated by the HG-Dagger method, performed as follows:
+1. A baseline behavior cloning pilot is established, using the method outlined above.
+2. A person watches it fly on a demo run, and at any time can press a key (or keys) to take over control of the ship. Upon release of keys, the bot resumes control. 
+3. Only corrective human action frames were fed into the training data. The frames under bot pilot control were discarded
+4. Because anticipating and correcting from the bot pilots behavior was at times more difficult, training runs could optionaly be discard at the humans discression in cases where the human determined it's flight overwrite commands were poor, particularly when such a correction resulted in several crashes likely to confuse the model.
+
+A few notes about the above procedure. First, no option existed for "coast"/no key press during this time. This was somewhat of an oversight, but practically it rarely mattered, as coasting was often the bot pilot's behavior after a required corrective action. Second, the demo runs/corrections were all performed at half speed, giving the human expert extra time to analyze and react to the situation, improving demonstration quality
+
+After approximatly 20 corrective demonstration runs, the pilot was retrained on all data, including a 3x weighting for corrections applied in the training (3x weighting for corrective frames was chosen based on validation runs, largely because there were far fewer corrective frames than regular ones), and the process was repeated with the new pilot model. 3 Rounds of this correction procedure were performed with 60 total correction runs, resulting in 6,898 frames of corrective data. 
+
+To verify the added value of the corrections as opposted to just more data, a control pilot was developed that had the same amount of additional data included (also weighted at 3x), but not in the form of human corrections - This served as a baseline for comparing the pruned astroid data fields to. The same 3 pruned filter pilots were constructed (focused, closest, and random) but it must be noted that their corrective data (from human input) was collected while starting from the full 20 astroid field behavior cloning input. Said another way, the corrective training data from the 5 view and 20 view pilots was the same. This was chosen to limit scope, as 3 rounds of tedious, high quality corrective demonstrations for each focused pilot would have added significant time to the project. After collecting the data for each round, the Dagger pilots were trained on the same network as the behavior cloning pilots, again using 10 per condition to account for variance in the generated networks.
+
 
 \begin{figure}[t]
 \centering
