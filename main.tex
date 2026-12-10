@@ -52,16 +52,16 @@ for Imitation Learning in an Asteroid-Dodging Game}
 
 % ======================================================================
 \begin{abstract}
-In learning from human demonstrations, people naturally narrow their attention from an
-overwhelming scene to the few things that matter for the task. We study whether a robot
-learner benefits from the same narrowing: limiting which objects it sees to those a human
-marks as important. In a simplified asteroid-dodging game, people provided two kinds of
+When piloting an external vechile, people naturally narrow their attention from a potentially
+overwhelming scene to the few things that matter for the task. In this study, we test whether a robot
+learner benefits from a similar narrowing: limiting which objects it sees to those a human
+marks as important. In a simplified game piloting a spaceship through an asteroid field, people provided two kinds of
 data: flying demonstrations, and ``focus'' marks on paused frames showing which asteroids
 mattered. A focus model trained on the marks picks the 5 most relevant of the ${\sim}20$
 nearby asteroids; we compare it against two simple rules and random selection. We test each
-choice with two learners: behavior cloning, and HG-DAgger, in which a human takes over to
+choice with two learners: behavior cloning and HG-DAgger, in which a human takes over to
 correct the pilot while it flies. On 100 held-out asteroid fields, pruning hurt behavior
-cloning whichever rule chose the asteroids: pilots that saw only 5 asteroids took 3.6--4.1
+cloning for any rule used to chose asteroids: pilots that saw only 5 asteroids took 3.6--4.1
 hits per run, against 2.7 for a pilot that saw all of them. With HG-DAgger, the focus model
 had the fewest hits of any pruning rule (2.5 per run, against 2.7--3.2), matched the pilot
 that saw everything (2.4) while reaching the goal more often (98\% against 94\%), and the
