@@ -178,6 +178,7 @@ not see the faint outlined ones. \todo{check wording}}
 % Prose to write: point to Table I-inputs; hidden asteroids are zeros + flag 0, so the
 % network can tell "hidden" from "at zero"; all inputs scaled to mean 0, spread 1.
 \todo{Observation description (refer to Table~\ref{tab:inputs}).}
+The pilot sees 193 data fields for each frame, but each field does not necessarily contain data, depending on the pruning filtere applied. 8 values indicate the ships velocity, heading, and position within the astroid field. 160 values are reserved for information about the 20 nearest astroids, (such as its position and parameters relating to its dagnger for the ship,) but if a pruning filter is applied, zeros are filled in for any hidden astroid. These zeros are accounted for in the next 20 inputs - flags that indicate if a ship is hidden ("0" in the previous section could indicate an actual value of 0 without this clarification). Using only the 20 nearest asteroids keeps the data structure consistant, and is large enough that only 0.7\% of asteroids that would matter for filtering criteria are missed Finally, 5 values indicating the ship's trajetory in the form of time to reach the goal state and other regions of interest.
 
 \begin{table}[t]
 \centering
