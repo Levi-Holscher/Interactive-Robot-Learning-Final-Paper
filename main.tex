@@ -166,20 +166,6 @@ not see the faint outlined ones. \todo{check wording}}
 \end{figure}
 
 \subsection{What the pilot sees}
-The focus of this project was understanding the impact of letting our robot learner see only a subset of the full game state. This was implemented by letting the learner see only $k = 5$ of the 20 available asteroid slots. (At any given point the asteroid field could hold upwards of 40 asteroids, but this number varied with the random seed. Limiting the view to the 20 asteroids nearest the ship before the $k = 5$ filtering ensured a stable baseline for all tests.) The value $k = 5$ was chosen from validation tests of $k = 1, 2, 3, 5,$ and $10$; it balanced meaningful pruning against losing too much information.
-
-To gather human data on which asteroids mattered most, a person watched a replay of a real game run, paused at chosen frames, and manually selected the asteroids deemed ``most important'' for deciding how the pilot should behave next, with a one-hot encoding. 103 frames were marked over 9 runs, and 10 frames were marked by two different people to give an idea of agreement. Marking these frames was tedious, as the marking app required scrubbing several frames before and after to get a sense of how the ship and asteroids were moving, and asteroids far from the ship moving quickly toward it were often difficult to notice. With more time, more human data here may help refine our findings.
-
-After accumulating the human marking data, we created a ``focus'' model intended to mimic how a human pilot chooses to focus on particular asteroids, by performing logistic regression on 12 inputs per game state: an asteroid's position $(x, y)$, velocity $(x, y)$, radius, distance from the ship (now), time and distance of closest approach (calculated for when the asteroid is at its nearest point to the ship, assuming no acceleration), the ranks of those two values (stored as $1/(1+\text{rank})$), and the ship's velocity $(x, y)$. As the focus was on the asteroids, some ship parameters (such as position, heading, and distances from the walls) were not included in the asteroid regression. Ship direction is indirectly captured as a relative value from a given asteroid, but including the other parameters as inputs could provide useful insight for future testing.
-% TODO (Claude, later): turn the 12 inputs above into a small table.
-
-The pilots were then trained and flown with this focus model, seeing only the 5 asteroids with the highest focus rating. For comparison, similar pruning of the asteroid field down to 5 visible asteroids was performed with the following criteria:
-\begin{itemize}
-\item Focus filter: the 5 asteroids shown are the ones that score highest under the 12-input focus model, updated each frame.
-\item Closest now filter: the 5 asteroids that are closest to the ship at a given moment, updated each frame.
-\item Random filter: 5 asteroids randomly selected from the game field, updated each frame.
-\end{itemize}
-
 % Observation: ship (8 numbers: vx, vy, heading cos/sin, 4 wall gaps) + K = 20 nearest
 % asteroids x 8 numbers (dx, dy, dvx, dvy, r, t*, d_min, gap) + a visible flag per slot.
 % t* = time of closest approach, d_min = predicted miss distance over a 2.5 s look-ahead.
@@ -215,7 +201,31 @@ The pilots were then trained and flown with this focus model, seeing only the 5 
 %   closest now: smallest gap right now
 %   random: k at random (a new pick every tick)
 % The pilot is trained AND flown on the same pruned view.
-\todo{Marking tool, focus model and pruning rules.}
+The focus of this project was understanding the impact of letting our robot learner see only a subset of the full game state. This was implemented by letting the learner see only $k = 5$ of the 20 available asteroid slots. (At any given point the asteroid field could hold upwards of 40 asteroids, but this number varied with the random seed. Limiting the view to the 20 asteroids nearest the ship before the $k = 5$ filtering ensured a stable baseline for all tests.) The value $k = 5$ was chosen from validation tests of $k = 1, 2, 3, 5,$ and $10$; it balanced meaningful pruning against losing too much information.
+
+To gather human data on which asteroids mattered most, a person watched a replay of a real game run, paused at chosen frames, and manually selected the asteroids deemed ``most important'' for deciding how the pilot should behave next. Each saved frame labels every asteroid 1 if it was selected and 0 otherwise. 93 frames from 9 runs were marked, and 10 of them were also marked by a second person to give an idea of agreement. Marking these frames was tedious, as the marking app required scrubbing several frames before and after to get a sense of how the ship and asteroids were moving, and asteroids far from the ship moving quickly toward it were often difficult to notice. With more time, more human data here may help refine our findings.
+
+After accumulating the human marking data, we created a ``focus'' model intended to mimic how a human pilot chooses to focus on particular asteroids, by performing logistic regression on 12 inputs per asteroid:
+\begin{itemize}
+\item the asteroid's position $(x, y)$ relative to the ship;
+\item its velocity $(x, y)$ relative to the ship;
+\item its radius;
+\item its distance from the ship right now (edge to edge);
+\item the time until its closest approach to the ship, and
+\item the predicted distance at that closest approach (both calculated assuming no acceleration);
+\item its rank among the asteroids by current distance, and
+\item its rank by predicted closest-approach distance (both stored as $1/(1+\text{rank})$);
+\item the ship's velocity $(x, y)$.
+\end{itemize}
+As the focus was on the asteroids, some ship parameters (such as position, heading, and distances from the walls) were not included in the asteroid regression. Ship direction is indirectly captured through each asteroid's position relative to the ship, but including the other parameters as inputs could provide useful insight for future testing.
+
+The pilots were then trained and flown with this focus model, seeing only the 5 asteroids with the highest focus rating. For comparison, the same pruning down to 5 visible asteroids was performed with the following criteria:
+\begin{itemize}
+\item Focus filter: the 5 asteroids that score highest under the 12-input focus model, updated each frame.
+\item Min approach filter: the 5 asteroids with the smallest predicted closest-approach distance, i.e.\ those that will pass nearest the ship within the next 2.5\,s, updated each frame.
+\item Closest now filter: the 5 asteroids that are closest to the ship at a given moment, updated each frame.
+\item Random filter: 5 of the 20 nearest asteroids chosen at random, updated each frame.
+\end{itemize}
 
 \subsection{Two learners}
 % Every pruning rule is tested with both learners, using the same network, inputs and
