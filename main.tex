@@ -175,7 +175,32 @@ not see the faint outlined ones. \todo{check wording}}
 % on course to hit the ship (d_min <= 0 within the look-ahead) is outside the 20 nearest
 % only 0.7% of the time, and those are far away (median t* 2.2 s), so they get a slot as
 % they approach. ("All 20 nearest" = the unpruned baseline everywhere in the paper.)
-\todo{Observation description.}
+% Prose to write: point to Table I-inputs; hidden asteroids are zeros + flag 0, so the
+% network can tell "hidden" from "at zero"; all inputs scaled to mean 0, spread 1.
+\todo{Observation description (refer to Table~\ref{tab:inputs}).}
+
+\begin{table}[t]
+\centering
+\caption{The 193 numbers the pilot sees each tick. Positions and velocities of
+asteroids are relative to the ship; distances are edge to edge. A pruned (hidden)
+asteroid has all 8 of its numbers set to 0 and its visible flag set to 0.}
+\label{tab:inputs}
+\begin{tabular}{p{0.70\columnwidth} r}
+\toprule
+Input & Count \\
+\midrule
+\textbf{Ship:} velocity $(x, y)$; heading (as cosine and sine); distance to the two side walls, the bottom wall and the goal line & 8 \\[2pt]
+\textbf{Each of the 20 nearest asteroids:} position $(x, y)$; velocity $(x, y)$; radius;
+distance now; time until closest approach; predicted distance at closest approach
+(over a 2.5\,s look-ahead) & $20 \times 8 = 160$ \\[2pt]
+\textbf{Visible flag} for each asteroid slot (1 = shown, 0 = hidden by pruning) & 20 \\[2pt]
+\textbf{Wall timing:} seconds until the ship reaches the left, right and bottom walls
+at its current velocity; the smallest of these; upward speed & 5 \\
+\midrule
+\textbf{Total} & \textbf{193} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Human data}
 % Flying demonstrations: keyboard play, recorded every tick, easy difficulty. 126 runs
@@ -238,7 +263,7 @@ Each pruning rule was tested with both learners, which use the same network, inp
 % Mention we tried nearest neighbor and logistic regression; the net was clearly best.
 The behavior cloning learner used each frame of player data as an individual data point to train the pilot on: a labeled dataset of human key presses for a given game state, where the pilot predicts which key should be pressed. The 40,292 training frames came from 79 regular runs (with the pilot starting at the bottom of the field, the normal setup and the one the learners were later tested on) and 41 recovery runs, where the pilot started near the edges of the playing field. These recovery runs were added to mitigate covariate shift, as human demos rarely end up near the sides of the asteroid field under normal play, since a crash into a wall ends a run and incurs the heaviest penalty. Each training frame was also mirrored for an additional data point, as the game is symmetric and it can be assumed a player would act identically in a mirrored game.
 
-A neural network with 193 inputs (see the table in the ``What the pilot sees'' subsection), one hidden layer of 64 units, and 6 output actions was constructed. A maximum of 15 passes over the data were performed to minimize error, with an L2 penalty of $\alpha = 0.1$; both settings were chosen on the held-out validation asteroid fields. For each pruning rule, the pilot was trained on the pruned view of each frame, the same view it sees when flying. In early testing, pilots trained the same way varied widely in performance depending on their random initial weights, so for each condition 10 different pilots were trained, each was flown on the test fields, and their results were averaged. As side experiments, nearest-neighbor and logistic regression pilots were also tried but performed much worse. Giving the pilot its previous action as a model input was also considered, but it caused the pilot to just repeat itself, as in the vast majority of demo frames the action is the same as in the frame before (humans do not change key presses very often at 1/20 of a second intervals).
+A neural network with 193 inputs (Table~\ref{tab:inputs}), one hidden layer of 64 units, and 6 output actions was constructed. A maximum of 15 passes over the data were performed to minimize error, with an L2 penalty of $\alpha = 0.1$; both settings were chosen on the held-out validation asteroid fields. For each pruning rule, the pilot was trained on the pruned view of each frame, the same view it sees when flying. In early testing, pilots trained the same way varied widely in performance depending on their random initial weights, so for each condition 10 different pilots were trained, each was flown on the test fields, and their results were averaged. As side experiments, nearest-neighbor and logistic regression pilots were also tried but performed much worse. Giving the pilot its previous action as a model input was also considered, but it caused the pilot to just repeat itself, as in the vast majority of demo frames the action is the same as in the frame before (humans do not change key presses very often at 1/20 of a second intervals).
 
 
 \subsubsection{HG-DAgger (human corrections)}
