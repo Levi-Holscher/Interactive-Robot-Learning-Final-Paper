@@ -1,11 +1,17 @@
 % CS 7648 final paper -- IEEE conference template (two-column, 10pt).
-% Upload the whole paper/ folder to Overleaf (New Project -> Upload Project -> paper.zip).
 % Limit: 8 pages. Instructor asks for nothing smaller than 10pt and single spacing:
 % do not shrink fonts or squeeze spacing to fit.
 %
 % Lines starting with % are notes to us; they do not show in the PDF.
 % Each section says roughly how much space it gets and what goes in it.
 % Search for "TODO" to find everything still to write.
+%
+% STORY (Dec 10): the idea being tested is PRUNING (showing the pilot only the k = 5
+% asteroids a rule picks). It is tested with TWO LEARNERS side by side: behavior cloning
+% and HG-DAgger. Main finding: with behavior cloning every pruning rule hurts about equally;
+% with HG-DAgger the human-trained focus model is the best rule, slightly better than seeing
+% everything, and the rules rank in the same order as their agreement with human marks.
+% All numbers: code repo, docs/focus_experiments.md (last two sections) and results/.
 
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -17,6 +23,8 @@
 \usepackage{multirow}
 \usepackage{url}
 \usepackage{xcolor}
+\usepackage{pgfplots}      % draws the bar chart from numbers in this file
+\pgfplotsset{compat=1.17}
 
 % \todo{...} shows red text in the PDF so nothing gets forgotten. Delete before submitting.
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
@@ -44,13 +52,37 @@ for Imitation Learning in an Asteroid-Dodging Game}
 
 % ======================================================================
 \begin{abstract}
-% ~150-200 words. Write LAST. One or two sentences each:
-%  problem -> what we did -> benchmark -> main numbers -> takeaway.
-\todo{Abstract.}
-
-
-In robot learning from human demonstrations, humans often subconsciously narrow their focus from a potentially overwhelming amount of information to only the parts most critical for the task at hand. In this paper, we study how pruning training data from a large dataset based on what a human actually looks at affects how the robot performs. This was tested by having humans pilot a spaceship through an astroid field with simplified physics, where human piloting demos (showing how to fly the spaceship) and human "focus" demos (showing which astroid were most relevant) were provided for the bot to learn on. We found that for behavior cloning, pruning the data performed meaningfully worse than un pruned data, and similar to randomly pruned data or data pruned based on simple rules. Dagger however, showed the most increased performance with pruning, most significantly in pruning based on human examples. It should be noted however, all trained pilots performed worse than a ship that simply points up and drives at full speed, regardless of any astroid input (reward hacking) 
+In learning from human demonstrations, people naturally narrow their attention from an
+overwhelming scene to the few things that matter for the task. We study whether a robot
+learner benefits from the same narrowing: limiting which objects it sees to those a human
+marks as important. In a simplified asteroid-dodging game, people provided two kinds of
+data: flying demonstrations, and ``focus'' marks on paused frames showing which asteroids
+mattered. A focus model trained on the marks picks the 5 most relevant of the ${\sim}20$
+nearby asteroids; we compare it against two simple rules and random selection. We test each
+choice with two learners: behavior cloning, and HG-DAgger, in which a human takes over to
+correct the pilot while it flies. On 100 held-out asteroid fields, pruning hurt behavior
+cloning whichever rule chose the asteroids: pilots that saw only 5 asteroids took 3.6--4.1
+hits per run, against 2.7 for a pilot that saw all of them. With HG-DAgger, the focus model
+had the fewest hits of any pruning rule (2.5 per run, against 2.7--3.2), matched the pilot
+that saw everything (2.4) while reaching the goal more often (98\% against 94\%), and the
+rules ranked in the same order as their agreement with human marks. However, a scripted
+pilot that ignores the asteroids and flies straight up reached the goal every time with
+only 2.1 hits per run, because hits do not end a run.
 \end{abstract}
+% Levi's first draft, kept for wording (delete when done):
+% In robot learning from human demonstrations, humans often subconsciously narrow their
+% focus from a potentially overwhelming amount of information to only the parts most
+% critical for the task at hand. In this paper, we study how pruning training data from a
+% large dataset based on what a human actually looks at affects how the robot performs.
+% This was tested by having humans pilot a spaceship through an astroid field with
+% simplified physics, where human piloting demos (showing how to fly the spaceship) and
+% human "focus" demos (showing which astroid were most relevant) were provided for the bot
+% to learn on. We found that for behavior cloning, pruning the data performed meaningfully
+% worse than un pruned data, and similar to randomly pruned data or data pruned based on
+% simple rules. Dagger however, showed the most increased performance with pruning, most
+% significantly in pruning based on human examples. It should be noted however, all
+% trained pilots performed worse than a ship that simply points up and drives at full
+% speed, regardless of any astroid input (reward hacking)
 
 % ======================================================================
 \section{Introduction}
@@ -59,13 +91,20 @@ In robot learning from human demonstrations, humans often subconsciously narrow 
 %  - Problem: robots that learn from people often see far more than matters
 %    (delivery robot among dozens of pedestrians; only a few could collide).
 %  - Our idea: people mark which objects matter in paused frames; a focus model learns
-%    from the marks and the pilot only sees what it picks. Also: humans correct the pilot
-%    live while it flies (human-gated DAgger).
+%    from the marks; the pilot only sees what it picks ("pruning").
+%  - We test pruning with TWO learners side by side: behavior cloning (copy the demos) and
+%    HG-DAgger (a human corrects the pilot live). Say why both: a pruning rule can only
+%    matter if the pilot actually reacts to what it sees.
 %  - Say plainly that, following feedback on our first proposal, we narrowed the project
 %    from comparing learning methods in general to improving learning in ONE game, so all
 %    claims are about this game.
-%  - Contributions list (3-4 bullets).
-%  - One sentence previewing the main results.
+%  - Contributions (suggested):
+%    1. a freeze-frame marking tool and a focus model trained on human marks;
+%    2. a side-by-side test of four pruning rules x two learners on 100 held-out fields;
+%    3. the finding that human-guided focus helps only once the learner is corrected
+%       (HG-DAgger), where the rules rank like their agreement with human marks;
+%    4. an honest negative: a scripted pilot that ignores asteroids still does best,
+%       which exposes a weakness of the task (hits do not end a run).
 \todo{Introduction.}
 
 % ======================================================================
@@ -77,8 +116,8 @@ In robot learning from human demonstrations, humans often subconsciously narrow 
 % AGIL [zhang2018agil]: eye gaze -> attention map -> imitation, Atari.
 % Atari-HEAD [zhang2019atarihead]: the gaze + demonstration dataset behind it.
 % ViSaRL [liang2024visarl]: human-annotated saliency guides visual RL.
-% Difference from us: they work on pixels and collect all human data up front; we mark
-% objects (asteroids) and the inputs are object lists, not images.
+% Difference from us: they work on pixels and gaze; we have people MARK objects
+% (asteroids) on paused frames, and the inputs are object lists, not images.
 \todo{Attention / saliency paragraph.}
 
 \subsection{Learning from human corrections}
@@ -86,6 +125,7 @@ In robot learning from human demonstrations, humans often subconsciously narrow 
 % LIFI [hedlund2025lifi]: features learned from interventions.
 % DAgger [ross2011dagger] and HG-DAgger [kelly2019hgdagger]: the human takes over when
 % the learner goes wrong; corrections are added to the training data.
+% Point to make: these two lines of work are usually studied apart; we combine them.
 \todo{Corrections / interactive imitation paragraph.}
 
 \subsection{Imitation in rotate-and-thrust games}
@@ -96,15 +136,17 @@ In robot learning from human demonstrations, humans often subconsciously narrow 
 % ======================================================================
 \section{Methods}
 \label{sec:methods}
-% ~2 pages total. Most of the content already exists in CLAUDE.md and docs/.
+% ~2 pages total. Order: the game -> what the pilot sees -> human data -> PRUNING (the idea
+% being tested) -> the TWO LEARNERS it is tested with. Fig. 2 shows how the pieces connect.
 
 \subsection{Asteroid game}
 % Field 1.6 x 3.0 world units, 20 ticks/s, 6 actions (turn left/right/none x thrust or not).
-% Win = cross the top; lose = side/bottom wall or 60 s timeout. Hits do not end a run.
+% Win = cross the top; lose = side/bottom wall; 60 s timeout. Hits do not end a run
+% (1 s invulnerability after a hit).
 % Same seed = same asteroid field whatever the player does (spent rocks stay in the physics),
 % so humans and pilots can be compared on identical fields.
 % Seeds >= 900,000 reserved: 100 validation fields for tuning, 100 test fields used once.
-% Score: +1000 top, -1000 wall, -500 per hit.
+% Score: +1000 reach the top, -1000 wall, 0 timeout, -500 per hit.
 \todo{Game description.}
 
 \begin{figure}[t]
@@ -119,39 +161,60 @@ In robot learning from human demonstrations, humans often subconsciously narrow 
 % Observation: ship (8 numbers: vx, vy, heading cos/sin, 4 wall gaps) + K = 20 nearest
 % asteroids x 8 numbers (dx, dy, dvx, dvy, r, t*, d_min, gap) + a visible flag per slot.
 % t* = time of closest approach, d_min = predicted miss distance over a 2.5 s look-ahead.
-% Pruning = hiding all but k asteroids (flag = 0).
+% Plus "seconds until each wall" inputs (they helped once recovery demos were added).
 \todo{Observation description.}
 
-\subsection{Human demonstrations}
-% Keyboard play, recorded per tick. How many runs, who, which difficulty, practice runs
-% discarded, "random start" recovery demos near the walls, clean demos = at most 1 hit.
+\subsection{Human data}
+% Flying demonstrations: keyboard play, recorded every tick, easy difficulty. 126 runs
+% (Muktaka). Training uses "clean" runs only (at most 1 hit), which beat using more runs.
+% Recovery demos: 64 runs started near a wall (play.py --random-start, Levi), so the
+% pilot sees how to get away from walls; with wall inputs these raised success 62% -> 81%
+% on validation (5 pilots each).
+% Marks: see next subsection. 93 frames from 9 runs (Levi); 10 frames marked by two
+% people to measure agreement (same rocks 4/10, at least one in common 7/10).
 \todo{Demonstration data.}
 
-\subsection{Behavior cloning pilot}
-% Neural net (one hidden layer, 64 units) mapping observation -> action.
-% Left-right mirroring doubles the data. Wall-proximity inputs.
+\subsection{Pruning: choosing which asteroids the pilot sees}
+% THE IDEA BEING TESTED. Pruning = keep k of the 20 asteroid slots visible, hide the rest
+% (visible flag = 0). k = 5 for every comparison (chosen on validation fields).
+% Freeze-frame marking tool: pause a replay, click the asteroids that matter for the next
+% move; each saved frame labels every live asteroid 1 (clicked) or 0.
+% Focus model: logistic regression on 12 inputs per asteroid (its 8 observation numbers,
+% ship velocity, and its rank by the two rules below); ranks asteroids by predicted
+% relevance. Largest weights: rocks above the ship, small gap, small d_min.
+% Four rules pick the k asteroids:
+%   focus (ours): top k by the focus model
+%   min approach: smallest predicted miss distance d_min
+%   closest now: smallest gap right now
+%   random: k at random (a new pick every tick)
+% The pilot is trained AND flown on the same pruned view.
+\todo{Marking tool, focus model and pruning rules.}
+
+\subsection{Two learners}
+% Every pruning rule is tested with both learners, using the same network, inputs and
+% training recipe, so the only difference is where the training data comes from.
+
+\subsubsection{Behavior cloning}
+% Neural net (one hidden layer, 64 units) mapping observation -> one of 6 actions, trained
+% on the clean demos + recovery demos. Left-right mirroring doubles the data.
 % Mention we tried nearest neighbor and logistic regression; the net was clearly best.
-\todo{Pilot description.}
+\todo{Behavior cloning description.}
 
-\subsection{Marking what matters and the focus model}
-% Freeze-frame tool: pause a replay, click the asteroids that matter for the next move.
-% Each saved frame labels every live asteroid 1/0.
-% Focus model: logistic regression on 12 inputs per asteroid; ranks asteroids.
-% Pruning rules compared: focus (ours), min_approach (smallest predicted miss distance),
-% closest_now (smallest gap now), random.
-\todo{Marking tool and focus model.}
-
-\subsection{Human corrections (HG-DAgger)}
-% Pilot flies; the human holds a key to take over; only human-flown ticks are added.
-% Rounds 1-3; corrections counted 3x in training; runs abandoned with ESC dropped.
-% Equal-ticks control: same number of ordinary demo ticks instead of corrections.
-\todo{DAgger procedure.}
+\subsubsection{HG-DAgger (human corrections)}
+% Start from the behavior-cloning pilot. It flies; the human watches and holds a key to
+% take over whenever it is about to go wrong; only human-flown ticks are added to the
+% training data. 3 rounds (retrain after each), 6,898 correction ticks in total, counted
+% 3x in training. Runs abandoned with ESC are dropped.
+% Pruned versions: the same data (demos + corrections), pruned by each rule. Be honest:
+% the corrections were collected while the pilot saw every asteroid, so this is "pruned
+% pilots trained on the HG-DAgger data", not a separate correction run per rule.
+\todo{HG-DAgger procedure.}
 
 \begin{figure}[t]
 \centering
 \figbox{0.9\columnwidth}{3.5cm}{Pipeline diagram: demos $\rightarrow$ observation
-$\rightarrow$ (focus model prunes) $\rightarrow$ pilot; marks $\rightarrow$ focus model;
-corrections $\rightarrow$ pilot}
+$\rightarrow$ (pruning rule keeps 5) $\rightarrow$ pilot; marks $\rightarrow$ focus model
+$\rightarrow$ pruning rule; pilot flies $\rightarrow$ human corrections $\rightarrow$ pilot}
 \caption{\todo{Caption: overview of the pipeline.}}
 \label{fig:pipeline}
 \end{figure}
@@ -163,72 +226,154 @@ corrections $\rightarrow$ pilot}
 % with the baselines below. Validation-field numbers can support side experiments.
 
 \subsection{Benchmark}
-% Describe: 100 held-out test fields never used for demos or tuning; 10 pilots per
-% condition (different training seeds); 95% intervals over pilots.
-% Baselines: random actions, scripted autopilot, pilot that sees every asteroid.
+% 100 held-out test fields never used for demos or tuning; easy difficulty; 10 pilots per
+% condition (different training seeds); 95% intervals over the 10 pilots.
+% Reference rows: a scripted autopilot (turns to point up, full thrust, ignores asteroids),
+% random actions, and human demonstrations (on other fields; see table note).
+% The pruned HG-DAgger rows were run after the main test run, with settings fixed
+% beforehand and nothing tuned; say so.
 \todo{Benchmark setup.}
 
-\begin{table}[t]
-\centering
-\caption{Test-field results (100 fields, 10 pilots each, 95\% intervals).
-\todo{fill from final run}}
-\label{tab:main}
-\begin{tabular}{lccc}
-\toprule
-Pilot & Success (\%) & Hits / run & Score \\
-\midrule
-Random actions        & -- & -- & -- \\
-Scripted autopilot    & -- & -- & -- \\
-\midrule
-Sees all asteroids    & -- & -- & -- \\
-Focus, top 5 (ours)   & -- & -- & -- \\
-Min approach, top 5   & -- & -- & -- \\
-Closest now, top 5    & -- & -- & -- \\
-Random, top 5         & -- & -- & -- \\
-\midrule
-HG-DAgger round 3     & -- & -- & -- \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 \subsection{Does focus pick what people pick?}
-% Agreement with held-out human marks: share of frames where all marked rocks are in the
-% rule's top k (k = 1, 2, 3, 5, 10). Human-human agreement as the ceiling.
+% Agreement with held-out human marks (5 folds split by run): share of frames where ALL
+% marked asteroids are in the rule's top k.
+%   k:            1    2    3    5    10
+%   focus        .51  .75  .84  .97  1.00
+%   min approach .50  .71  .82  .93  .99
+%   closest now  .34  .49  .65  .81  .97
+%   random       ~.05 ... ~.45
+% Focus vs min approach is within noise at this data size. Human-human agreement
+% (same rocks 4/10 frames) as a rough ceiling.
 \todo{Focus agreement results.}
 
-\subsection{Do focused pilots fly better or learn faster?}
-% Pruned pilots vs sees-all on the test fields; learning curve vs number of demo runs
-% (15/30/60/all) and training time.
-\todo{Pruned-pilot and learning-curve results.}
+\subsection{Pruning with two learners}
+% THE MAIN RESULT: Table I and Fig. 3.
+% Behavior cloning: seeing everything is best; every pruning rule costs about the same
+% (~330-475 points, ~1 more hit per run), and the rules overlap.
+% HG-DAgger: focus is the best rule and slightly beats seeing everything. Paired by
+% training seed: focus - sees all +66 +- 41 (9/10 pilots), focus - min approach +98 +- 68,
+% focus - closest now +152 +- 75, focus - random +346 +- 96 (10/10). The rules rank
+% focus > min approach > closest now > random, the same order as their agreement with
+% human marks. Four comparisons on rows added after the main run: suggestive, not proof.
+% Pruned behavior-cloning pilots are slow (37-41 s to cross vs 26 s).
+\todo{Pruning results.}
+
+\begin{table*}[t]
+\centering
+\caption{Test-field results: 100 held-out fields, 10 pilots per learned condition. Score:
++1000 for reaching the goal, $-1000$ for a wall, $-500$ per hit; $\pm$ is a 95\% interval
+over the 10 pilots. Best score per learner in bold.}
+\label{tab:main}
+\begin{tabular}{l cccc c cccc}
+\toprule
+ & \multicolumn{4}{c}{Behavior cloning} & & \multicolumn{4}{c}{HG-DAgger$^{a}$} \\
+\cmidrule{2-5} \cmidrule{7-10}
+Pilot sees & Success & Wall & Hits/run & Score & & Success & Wall & Hits/run & Score \\
+\midrule
+All 20 asteroids      & 80\% & 18\% & 2.74 & $\mathbf{-745 \pm 70}$ & & 94\% & 6\% & 2.44 & $-340 \pm 40$ \\
+Focus, top 5 (ours)   & 81\% & 10\% & 3.57 & $-1073 \pm 115$ & & 98\% & 2\% & 2.48 & $\mathbf{-273 \pm 49}$ \\
+Min approach, top 5   & 75\% &  8\% & 3.73 & $-1196 \pm 132$ & & 98\% & 2\% & 2.67 & $-371 \pm 73$ \\
+Closest now, top 5    & 76\% &  6\% & 3.62 & $-1106 \pm 150$ & & 96\% & 3\% & 2.72 & $-425 \pm 68$ \\
+Random, top 5         & 85\% &  2\% & 4.11 & $-1220 \pm 170$ & & 99\% & 1\% & 3.20 & $-620 \pm 104$ \\
+\midrule
+\multicolumn{10}{l}{\textit{Reference (no learning)}} \\
+Human demonstrations$^{b}$ & 94\% & 6\% & 1.25 & $+254 \pm 140$ & & & & & \\
+Scripted autopilot    & 100\% & 0\% & 2.11 & $-55 \pm 121$ & & & & & \\
+Random actions        & 3\% & 97\% & 0.48 & $-1180 \pm 78$ & & & & & \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+$^{a}$The four pruned HG-DAgger rows were run after the main test run, with settings
+fixed beforehand. $^{b}$Humans cannot record on the test fields: 126 easy demonstration
+runs on other fields (all attempts, not only the clean ones used for training); $\pm$ is
+over runs. Reference rows: $\pm$ over fields.
+\end{minipage}
+\end{table*}
 
 \begin{figure}[t]
 \centering
-\figbox{0.9\columnwidth}{4cm}{Learning curve: success vs number of demo runs, one line per rule}
-\caption{\todo{Caption: learning curve.}}
-\label{fig:curve}
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=\columnwidth, height=6cm,
+    bar width=7pt,
+    ymin=-1500, ymax=400,
+    ylabel={Score (higher is better)},
+    symbolic x coords={all,focus,minapp,closest,random},
+    xtick=data,
+    xticklabels={All 20, Focus (ours), Min approach, Closest now, Random},
+    xticklabel style={font=\footnotesize, align=center, text width=1.3cm},
+    yticklabel style={font=\footnotesize},
+    enlarge x limits=0.15,
+    legend style={at={(0.5,1.02)}, anchor=south, legend columns=2, draw=none,
+                  font=\footnotesize},
+    axis x line*=bottom,
+    error bars/y dir=both, error bars/y explicit,
+]
+\addplot+[fill=gray!40, draw=gray!80!black, error bars/error bar style={black}]
+  coordinates {(all,-745) +- (0,70) (focus,-1073) +- (0,115) (minapp,-1196) +- (0,132)
+               (closest,-1106) +- (0,150) (random,-1220) +- (0,170)};
+\addplot+[fill=blue!55, draw=blue!70!black, error bars/error bar style={black}]
+  coordinates {(all,-340) +- (0,40) (focus,-273) +- (0,49) (minapp,-371) +- (0,73)
+               (closest,-425) +- (0,68) (random,-620) +- (0,104)};
+\legend{Behavior cloning, HG-DAgger}
+\draw[black!60, dashed] ({rel axis cs:0,0}|-{axis cs:all,-55})
+    -- ({rel axis cs:1,0}|-{axis cs:all,-55})
+    node[pos=0.98, anchor=south east, font=\scriptsize] {scripted autopilot};
+\draw[green!50!black, dashed] ({rel axis cs:0,0}|-{axis cs:all,254})
+    -- ({rel axis cs:1,0}|-{axis cs:all,254})
+    node[pos=0.98, anchor=south east, font=\scriptsize] {humans};
+\end{axis}
+\end{tikzpicture}
+\caption{Score on the 100 test fields by which asteroids the pilot sees, for both
+learners (95\% intervals over 10 pilots). With behavior cloning every pruning rule does
+about equally badly; with HG-DAgger the rules spread out, and the human-trained focus model
+is best. Dashed lines: scripted autopilot and human demonstrations (other fields).
+\todo{check wording}}
+\label{fig:main}
 \end{figure}
 
-\subsection{Do human corrections help?}
-% Score by round 0-3, correction weight, equal-ticks control.
-\todo{DAgger results.}
+\subsection{Why the HG-DAgger pilot flies better}
+% Supporting result, keep short (one paragraph + small figure or a few numbers).
+% Validation fields, sees-all pilot: round 0 -695 -> round 1 -600 -> round 2 -488
+% (walls 16% -> 8%); counting corrections 3x -> -260; round 3 -237, leveled off.
+% Equal-ticks control: the same number (~6,900) of ordinary demo ticks instead of
+% corrections scores -738, no better than round 0: the gain comes from the corrections,
+% not from more data. Test fields: HG-DAgger - behavior cloning +406 +- 90 (10/10 pilots).
+\todo{HG-DAgger results.}
 
 \begin{figure}[t]
 \centering
-\figbox{0.9\columnwidth}{4cm}{Score by DAgger round, with the equal-ticks control}
-\caption{\todo{Caption: DAgger rounds.}}
+\figbox{0.9\columnwidth}{4cm}{Score by HG-DAgger round, with the equal-ticks control}
+\caption{\todo{Caption: HG-DAgger rounds.}}
 \label{fig:dagger}
 \end{figure}
+
+% Learning curve (behavior cloning, 15/30/60/all runs): one or two sentences here only if
+% space allows: seeing everything has the best score at every data size; training time is
+% the same for every rule, so pruning did not make learning faster either.
 
 % ======================================================================
 \section{Discussion}
 \label{sec:discussion}
 % ~0.75 page.
-%  - Why might pruning to 5 hurt when there is plenty of data? Why corrections help
-%    (they cover states the human demos never reach, e.g. near walls).
-%  - Limitations: one game (by design, per feedback), easy difficulty, few marked frames,
-%    low human-human agreement, small team of demonstrators.
+%  - Lead with the interaction: which asteroids the pilot sees matters only once it has
+%    learned to react to them. The behavior-cloning pilot barely dodges (2-4% of runs
+%    hit-free), so changing what it sees changes little except making it slower; the
+%    corrections teach it to react, and then the choice of asteroids starts to matter,
+%    in the same order as human agreement.
+%  - Why corrections help: they cover states the demos never reach (near walls, after a
+%    mistake); the equal-ticks control rules out "just more data".
+%  - Limitations, plainly: the scripted autopilot still scores best (hits do not end a
+%    run, so ignoring asteroids pays); one game (by design, per feedback); easy difficulty;
+%    93 marked frames from one marker; low human-human agreement; few demonstrators; the
+%    pruned HG-DAgger rows were added after the main run and reuse corrections collected
+%    without pruning.
 %  - What we planned but did not do: live correction of the focus itself, the GAIL
-%    objective, recovering a reward function.
+%    objective, recovering a reward function, harder difficulty.
 \todo{Discussion and limitations.}
 
 % ======================================================================
