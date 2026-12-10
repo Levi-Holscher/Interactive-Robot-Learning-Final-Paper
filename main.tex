@@ -275,19 +275,21 @@ A neural network with 193 inputs (Table~\ref{tab:inputs}), one hidden layer of 6
 % the corrections were collected while the pilot saw every asteroid, so this is "pruned
 % pilots trained on the HG-DAgger data", not a separate correction run per rule.
 
-Because behavior cloning only sees states that the human demonstrators visit, covariate shift is inevitable: the robot pilot makes poorer and poorer decisions as it drifts into states it has not seen, for which it has no useful training data, in a positive feedback loop. This effect is mitigated by the HG-DAgger method, performed as follows:
-\begin{enumerate}
-\item A baseline behavior cloning pilot is established, using the method outlined above.
-\item A person watches it fly a run and at any time can press a key (or keys) to take over control of the ship. Upon release of the keys, the pilot resumes control.
-\item Only the frames flown by the human are added to the training data; the frames under the pilot's control are discarded.
-\item Because anticipating and correcting the pilot's behavior was at times difficult, the human could optionally discard a run when they judged their own corrections to be poor, particularly when a correction resulted in several crashes likely to confuse the model.
-\end{enumerate}
+Because behavior cloning only sees states that the human demonstrators visit, covariate shift is inevitable, with the robot pilot gradually making poorer and poorer decisions as it drifts into states it has not seen, and thus receiving less useful data from those states in a positive feedback loop. This effect is mitigated by the HG-DAgger method, performed as follows:
 
-A few notes about the above procedure. First, no option existed for ``coast'' (no key pressed) during a takeover, since releasing all keys hands control back to the pilot. This was somewhat of an oversight, but in practice it rarely mattered, as coasting was often the pilot's own behavior after a required corrective action. Second, all correction runs were performed at half speed, giving the human extra time to analyze and react to the situation, which improved the quality of the corrections.
+1. A baseline behavior cloning pilot is established, using the method outlined above.
 
-After approximately 20 correction runs, the pilot was retrained on all data so far, and the process was repeated with the new pilot. Corrections were counted once at first; after the second round, counting each corrective frame 3 times was chosen on the validation fields (out of 1, 3, 5 and 10 times), largely because there were far fewer corrective frames than regular ones, and this weighting was used from then on. Three rounds of this procedure were performed, with 60 correction runs in total, resulting in 6,898 frames of corrective data.
+2. A person watches it fly on a demo run, and at any time can press a key (or keys) to take over control of the ship. Upon release of keys, the bot resumes control.
 
-To verify the added value of the corrections, as opposed to just more data, a control pilot was trained with about the same amount of additional data (also counted 3 times), but made of ordinary demonstration frames instead of human corrections. Pruned versions were also built for all four rules (focus, min approach, closest now, and random), but it must be noted that their corrective data was collected while the pilot that saw all 20 asteroids was flying. Said another way, the 5-view and 20-view pilots were trained on the same corrective data. This was chosen to limit scope, as three rounds of tedious, high-quality corrections for each pruned pilot would have added significant time to the project. After all three rounds, the final HG-DAgger pilots, both 20-view and pruned, were trained on the same network as the behavior cloning pilots, again using 10 pilots per condition to account for variation between trained networks.
+3. Only corrective human action frames were fed into the training data. The frames under bot pilot control were discarded.
+
+4. Because anticipating and correcting the bot pilot's behavior was at times more difficult, training runs could optionally be discarded at the human's discretion in cases where the human determined their override commands were poor, particularly when such a correction resulted in several crashes likely to confuse the model.
+
+A few notes about the above procedure. First, no option existed for ``coast''/no key press during this time. This was somewhat of an oversight, but practically it rarely mattered, as coasting was often the bot pilot's behavior after a required corrective action. Second, the demo runs/corrections were all performed at half speed, giving the human expert extra time to analyze and react to the situation, improving demonstration quality.
+
+After approximately 20 corrective demonstration runs, the pilot was retrained on all data, and the process was repeated with the new pilot model. From the second round on, a 3x weighting for corrections was applied in the training (3x weighting for corrective frames was chosen based on validation runs, largely because there were far fewer corrective frames than regular ones). 3 rounds of this correction procedure were performed with 60 total correction runs, resulting in 6,898 frames of corrective data.
+
+To verify the added value of the corrections as opposed to just more data, a control pilot was developed that had the same amount of additional data included (also weighted at 3x), but not in the form of human corrections. The same pruned filter pilots were constructed (focus, min approach, closest now, and random), but it must be noted that their corrective data (from human input) was collected while the full 20-asteroid pilot was flying. Said another way, the corrective training data for the 5-view and 20-view pilots was the same. This was chosen to limit scope, as 3 rounds of tedious, high-quality corrective demonstrations for each pruned pilot would have added significant time to the project. After all 3 rounds of data collection, the DAgger pilots were trained on the same network as the behavior cloning pilots, again using 10 per condition to account for variance in the generated networks.
 
 
 \begin{figure}[t]
