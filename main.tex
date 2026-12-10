@@ -58,14 +58,14 @@ overwhelming scene to the few things that matter for the task. In this study, we
 learner benefits from a similar narrowing: limiting which objects it sees to those a human
 marks as important. In a simplified game piloting a spaceship through an asteroid field, people provided two kinds of
 data: flying demonstrations and ``focus'' marks on paused frames showing which asteroids
-mattered. A focus model trained on the marks picks the 5 most relevant of the ${\sim}20$
-nearby asteroids; we compare it against two simple rules and random selection. We test each
+mattered. A focus model trained on the marks picks the 5 most relevant of the 20 nearest
+asteroids (out of roughly 30--45 in the field); we compare it against two simple rules and random selection. We test each
 choice with two learners: behavior cloning and HG-DAgger, in which a human takes over to
 correct the pilot while it flies. On 100 held-out asteroid fields, pruning hurt behavior
 cloning for any rule used to choose asteroids: pilots that saw only 5 asteroids took 3.6--4.1
-hits per run, versus 2.7 for a pilot that saw all of them. With HG-DAgger, the focus model
+hits per run, versus 2.7 for a pilot that saw all 20. With HG-DAgger, the focus model
 had the fewest hits of any pruning rule (2.5 per run, against 2.7--3.2), matched the pilot
-that saw everything (2.4) while reaching the goal more often (98\% against 94\%), and the
+that saw all 20 (2.4) while reaching the goal more often (98\% against 94\%), and the
 rules ranked in the same order as their agreement with human marks. However, a scripted
 pilot that ignores the asteroids and flies straight up reached the goal every time with
 only 2.1 hits per run, because hits do not end a run.
@@ -170,6 +170,11 @@ not see the faint outlined ones. \todo{check wording}}
 % asteroids x 8 numbers (dx, dy, dvx, dvy, r, t*, d_min, gap) + a visible flag per slot.
 % t* = time of closest approach, d_min = predicted miss distance over a 2.5 s look-ahead.
 % Plus "seconds until each wall" inputs (they helped once recovery demos were added).
+% The field usually holds ~30-45 live asteroids; the pilot's full view is the 20 nearest.
+% Say why that is still "seeing everything that matters": on easy, an asteroid actually
+% on course to hit the ship (d_min <= 0 within the look-ahead) is outside the 20 nearest
+% only 0.7% of the time, and those are far away (median t* 2.2 s), so they get a slot as
+% they approach. ("All 20 nearest" = the unpruned baseline everywhere in the paper.)
 \todo{Observation description.}
 
 \subsection{Human data}
@@ -300,7 +305,7 @@ over the 10 pilots. Best score per learner in bold.}
 \cmidrule{2-5} \cmidrule{7-10}
 Pilot sees & Success & Wall & Hits/run & Score & & Success & Wall & Hits/run & Score \\
 \midrule
-All 20 asteroids      & 80\% & 18\% & 2.74 & $\mathbf{-745 \pm 70}$ & & 94\% & 6\% & 2.44 & $-340 \pm 40$ \\
+All 20 nearest        & 80\% & 18\% & 2.74 & $\mathbf{-745 \pm 70}$ & & 94\% & 6\% & 2.44 & $-340 \pm 40$ \\
 Focus, top 5 (ours)   & 81\% & 10\% & 3.57 & $-1073 \pm 115$ & & 98\% & 2\% & 2.48 & $\mathbf{-273 \pm 49}$ \\
 Min approach, top 5   & 75\% &  8\% & 3.73 & $-1196 \pm 132$ & & 98\% & 2\% & 2.67 & $-371 \pm 73$ \\
 Closest now, top 5    & 76\% &  6\% & 3.62 & $-1106 \pm 150$ & & 96\% & 3\% & 2.72 & $-425 \pm 68$ \\
@@ -334,7 +339,7 @@ over runs. Reference rows: $\pm$ over fields.
     ylabel={Score (higher is better)},
     symbolic x coords={all,focus,minapp,closest,random},
     xtick=data,
-    xticklabels={All 20, Focus (ours), Min approach, Closest now, Random},
+    xticklabels={All 20 nearest, Focus (ours), Min approach, Closest now, Random},
     xticklabel style={font=\footnotesize, align=center, text width=1.3cm},
     yticklabel style={font=\footnotesize},
     enlarge x limits=0.15,
