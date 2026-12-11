@@ -64,6 +64,10 @@ Levi's sections are all written and checked. Still open (search `main.tex` for `
 - [ ] Does focus pick what people pick?: `\todo{Focus agreement results.}` (the k-table in
       the notes; this subsection has `\label{sec:agreement}` and Levi's text refers to it,
       so keep the label and the ranking focus > min approach > closest now > random)
+      Two versions of the agreement table exist: the paper notes and the slides use the
+      93-frame numbers (focus .51/.75/.84/.97/1.00); `docs/focus_experiments.md`'s main
+      table (.51/.77/.87/.97/1.00) includes 10 more frames. Pick one and keep paper and
+      slides the same.
 
 **Adrian**
 - [ ] Introduction: `\todo{Introduction.}`
