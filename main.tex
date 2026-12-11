@@ -360,7 +360,11 @@ right. \todo{check wording}}
 % focus > min approach > closest now > random, the same order as their agreement with
 % human marks. Four comparisons on rows added after the main run: suggestive, not proof.
 % Pruned behavior-cloning pilots are slow (37-41 s to cross vs 26 s).
-\todo{Pruning results.}
+With behavior cloning, seeing all 20 nearest asteroids is best (point to table 2 (for now)), as it performed best in our "Score" metric, created to characterize the overall performance of a single game - Pilots earned 1000 points for successfully reaching the goal, lost 500 points for hitting an asteroid, and lost 1000 points for crashing into a wall (which also ended the run). Seeing all 20 astroids resulted in a sucess rate near or above any of the other pruning methods (80\%), while encountering far fewer astroids hits per run (2.74). It does crash into walls at a higher rate than the other models (18\%) but it's strong astroid avoidance abilities overcome this drawback when considering overall score. The focused pilot performed best of the purning models by a small margin (scores) and did the best at avoiding astroid hits, but failed to outscore the non pruning model. The random pruning pilot had the highest sucess rate (and the fewest wall hits), but at the cost of far more astroid hits per round - it didn't learn the nuance of avoid astroids as well, and focused mostly on getting the ship heading towards the goal, regardless of taking damage. All of the pruned pilots learned to fly with more care than the unpruned pilot, seen in the average time per game - pruned pilots completed the games in 37-41 seconds on average, vs the unpurned pilot's 26 second average.
+
+As expected, human demonstrations clearly out performed all other pilots, turning in the only positibe average score (254). One unexpected result was a "kamazake" style run tested for comparision, where the pilot was hard coded to aim towards the goal and drive at full speed. This greatly outperformed all other bots by reaching the goal each time, and completing the game fast enough that there were fewer chances to hit astreroids, but does not acomplish the intended goal of teaching the bot to navigage the nuances of an astreroid field. This result was found late in testing as a side experiment, and made us consider if a different scoring criteria would be better, such as asteroid hits being penalized in proportion to relative speed (implying a certain amount of damage to the ship), a potential option for future research.
+
+
 
 \begin{table*}[t]
 \centering
