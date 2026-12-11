@@ -456,6 +456,7 @@ is best. Dashed lines: scripted autopilot and human demonstrations (other fields
 \end{figure}
 
 \subsection{Why the HG-DAgger pilot flies better}
+\label{sec:dagger-results}
 % Supporting result, keep short (one paragraph + small figure or a few numbers).
 % Validation fields, sees-all pilot: round 0 -695 -> round 1 -600 -> round 2 -488
 % (walls 16% -> 8%); counting corrections 3x -> -260; round 3 -237, leveled off.
@@ -521,9 +522,9 @@ ticks as there were corrections does not help; the corrections do.}
 %    without pruning.
 %  - What we planned but did not do: live correction of the focus itself, the GAIL
 %    objective, recovering a reward function, harder difficulty.
-Ultimately, having the pilot focus on a subset of the astroids only matters when the pilot knows how to react to those asteroids. In bechvior clonign trials, considering only 2-4% of the runs were hit-free, hiding asteroids doesn't affect overall performance much. The correction human actions however show focused examples of the ship avoiding wall crashes and dodging around astroids, so the pilot learns how to react when it gets in those situations. As the pilot learns to act in these particual situations, it is able to determine nearby and/or close approaching asteriods matter more than others, aligning with the expert focus markings. Thes two work together to improve the focused pilot's navigation. 
+Ultimately, having the pilot focus on a subset of the asteroids only matters when the pilot knows how to react to those asteroids. In the behavior cloning trials, only 2--4\% of the runs were hit-free, so which asteroids are hidden doesn't affect performance much: every pruning rule costs about one extra hit per run, and the rules score within noise of each other (Section~\ref{sec:pruning-results}). The human corrections, however, show focused examples of the ship avoiding wall crashes and dodging around asteroids, so the pilot learns how to react when it gets in those situations (Section~\ref{sec:dagger-results}). As the pilot learns to act in these particular situations, the choice of which asteroids it sees starts to matter, and the rules rank in the same order as their agreement with the human focus marks (Section~\ref{sec:agreement}). The human corrections and the human focus marks work together to improve the focus pilot's navigation.
 
-These results come with limitations though...
+These results come with several limitations. \todo{Limitations (Adrian).}
 
 
 % ======================================================================
