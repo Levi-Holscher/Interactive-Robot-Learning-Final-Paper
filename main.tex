@@ -336,6 +336,10 @@ right. \todo{check wording}}
 % random actions, and human demonstrations (on other fields; see table note).
 % The pruned HG-DAgger rows were run after the main test run, with settings fixed
 % beforehand and nothing tuned; say so.
+% OVERLAP NOTE (Levi): the last paragraph of Section~\ref{sec:pruning-results} already gives
+% the human (+254) and autopilot (-55, 100%, 10 s) scores and the impact-speed side score.
+% Here: describe the reference rows (what they are, how they were run), but don't repeat
+% those numbers or that discussion; point to Section~\ref{sec:pruning-results} instead.
 \todo{Benchmark setup.}
 
 \subsection{Does focus pick what people pick?}
@@ -351,6 +355,7 @@ right. \todo{check wording}}
 \todo{Focus agreement results.}
 
 \subsection{Pruning with two learners}
+\label{sec:pruning-results}
 % THE MAIN RESULT: Table I and Fig. 3.
 % Behavior cloning: seeing everything is best; every pruning rule costs about the same
 % (~330-475 points, ~1 more hit per run), and the rules overlap.
@@ -500,6 +505,10 @@ ticks as there were corrections does not help; the corrections do. \todo{check w
 %    in the same order as human agreement.
 %  - Why corrections help: they cover states the demos never reach (near walls, after a
 %    mistake); the equal-ticks control rules out "just more data".
+%  - OVERLAP NOTE (Levi): Section~\ref{sec:pruning-results} (last paragraph) already reports
+%    the autopilot's score and the impact-speed scoring side experiment (focus -463, random
+%    -346 vs autopilot -745, chosen after seeing results). In limitations, state the point
+%    in one sentence and refer back; don't repeat the numbers.
 %  - Limitations, plainly: the scripted autopilot still scores best (hits do not end a
 %    run, so ignoring asteroids pays); one game (by design, per feedback); easy difficulty;
 %    93 marked frames from one marker; low human-human agreement; few demonstrators; the

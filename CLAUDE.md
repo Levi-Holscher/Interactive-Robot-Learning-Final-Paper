@@ -35,6 +35,19 @@ tested with two learners side by side:
 | Asteroid game, Human data, Benchmark, Does focus pick what people pick? | Muktaka |
 | What the pilot sees, Pruning, Two learners (methods), Pruning results, HG-DAgger results, Discussion (main point) | Levi |
 
+### Overlap to avoid (Levi finished first)
+
+The last paragraph of Pruning results (`\label{sec:pruning-results}`) already reports the
+reference rows (humans +254, scripted autopilot −55 / 100% / 10 s) and the impact-speed
+scoring side experiment (each hit costs 1000 × (impact speed / max speed)²; focus −463,
+random −346 vs autopilot −745; score chosen after seeing results).
+- **Muktaka, Benchmark:** describe what the reference rows are and how they were run, but
+  don't repeat those numbers or that discussion; refer to `Section~\ref{sec:pruning-results}`.
+- **Adrian, limitations / conclusion:** mention "the autopilot scores best" and the scoring
+  idea in one sentence and refer back; don't repeat the numbers.
+- **Claude, when asked to check or write either section:** check for this repetition first
+  and point it out.
+
 Each unfinished part has a `\todo{...}` (red in the PDF) and `%` comment notes above it
 listing what to say and the exact numbers. Delete the `\todo` when the part is written.
 
