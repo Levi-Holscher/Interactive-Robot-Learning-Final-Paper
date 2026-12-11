@@ -51,6 +51,45 @@ random −346 vs autopilot −745; score chosen after seeing results).
 Each unfinished part has a `\todo{...}` (red in the PDF) and `%` comment notes above it
 listing what to say and the exact numbers. Delete the `\todo` when the part is written.
 
+## Status and what is left (Dec 11, evening)
+
+Levi's sections are all written and checked. Still open (search `main.tex` for `\todo`):
+
+**Muktaka**
+- [ ] Asteroid game: `\todo{Game description.}` (notes above it: field, actions, win/lose,
+      same seed = same field, seeds, score)
+- [ ] Human data: `\todo{Demonstration data.}` (who recorded how many runs, clean demos, marks)
+- [ ] Benchmark: `\todo{Benchmark setup.}` (test fields, 10 pilots, intervals, reference
+      rows; see the overlap note above, don't repeat Levi's numbers)
+- [ ] Does focus pick what people pick?: `\todo{Focus agreement results.}` (the k-table in
+      the notes; this subsection has `\label{sec:agreement}` and Levi's text refers to it,
+      so keep the label and the ranking focus > min approach > closest now > random)
+
+**Adrian**
+- [ ] Introduction: `\todo{Introduction.}`
+- [ ] Related work, three paragraphs: attention/saliency, corrections, closest test beds.
+      Cite with `\cite{key}` (keys in `references.bib`)
+- [ ] Limitations: `\todo{Limitations (Adrian).}` right after Levi's Discussion paragraph,
+      which already ends with "These results come with several limitations."
+- [ ] Conclusion: `\todo{Conclusion.}`
+- Claims stay about this one game (proposal feedback): no "in general" claims.
+
+**Everyone, final pass (after both drafts are in)**
+- [ ] No `\todo` left; no `%` notes that contradict the text.
+- [ ] Remove `\nocite{*}` once Related work cites with `\cite{}`; check every reference
+      in the PDF's list is actually cited.
+- [ ] 8 pages max (references included unless the instructor says otherwise), 10 pt min.
+- [ ] Every number matches Table~\ref{tab:main} and the results files; the same number is
+      written the same way everywhere (e.g. "−273 ± 49").
+- [ ] Every `\ref` resolves (no "??" in the PDF) and every figure/table is mentioned in
+      the text.
+- [ ] Abstract still matches the final results.
+- [ ] Read it start to finish once for flow: the sections were written by three people.
+
+**Slides (talk Dec 13, 10 min):** `slides/final_talk.pptx` in this repo, with game clips in
+`slides/media/`. Graded partly on how we used the proposal feedback: keep the slide on the
+one-game scope. Rebuild with `python slides/make_slides.py` (needs python-pptx).
+
 ## Rules for editing
 
 - Pull first (`git pull`), every time.
