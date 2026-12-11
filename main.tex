@@ -153,15 +153,19 @@ only 2.1 hits per run, because hits do not end a run.
 \begin{figure}[t]
 \centering
 % Pictures made by make_paper_figures.py in the code repo (a real frame of a human demo).
-\includegraphics[height=4.8cm]{figures/game_full.png}\hfill
-\includegraphics[height=4.8cm]{figures/game_pruned.png}\\[2pt]
-\makebox[0.34\columnwidth]{\footnotesize (a) Whole field}\hfill
-\makebox[0.62\columnwidth]{\footnotesize (b) What a pruned pilot sees}
+\begin{minipage}[b]{0.48\columnwidth}\centering
+\includegraphics[height=6.2cm]{figures/game_full.png}\\[2pt]
+{\footnotesize (a) Whole field}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\columnwidth}\centering
+\includegraphics[height=6.2cm]{figures/game_pruned.png}\\[2pt]
+{\footnotesize (b) What a pruned pilot sees}
+\end{minipage}
 \caption{The asteroid game, and one moment of a human demonstration. (a) The ship (white,
-with its path so far and a line showing it's velocity vector) attempts to reach the green
-goal line without crashing into the side red walls; grey circles are asteroids. (b) Close-up
+with its path so far and a line showing its velocity vector) attempts to reach the green
+goal line without crashing into the red side walls; grey circles are asteroids. (b) Close-up
 of the orange box: the focus model keeps the 5 asteroids ringed in green; the pilot does
-not see the faint outlined ones. \todo{check wording}}
+not see the faint outlined ones.}
 \label{fig:game}
 \end{figure}
 
@@ -319,7 +323,7 @@ To verify the added value of the corrections as opposed to just more data, a con
 \caption{How the pieces fit. Green: human input; blue: learned or chosen by a rule. The
 pruning rule is the focus model or one of the comparison rules (min approach, closest
 now, random). Behavior cloning uses only the left column; HG-DAgger adds the loop on the
-right. \todo{check wording}}
+right.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -447,8 +451,7 @@ over runs. Reference rows: $\pm$ over fields.
 \caption{Score on the 100 test fields by which asteroids the pilot sees, for both
 learners (95\% intervals over 10 pilots). With behavior cloning every pruning rule does
 about equally badly; with HG-DAgger the rules spread out, and the human-trained focus model
-is best. Dashed lines: scripted autopilot and human demonstrations (other fields).
-\todo{check wording}}
+is best. Dashed lines: scripted autopilot and human demonstrations (other fields).}
 \label{fig:main}
 \end{figure}
 
@@ -488,7 +491,7 @@ The HG-DAgger method flies better not because of the extra data gathered, but be
 \end{tikzpicture}
 \caption{Where the HG-DAgger gain comes from (100 validation fields, 10 pilots each,
 95\% intervals; pilots see every asteroid). Adding about as many ordinary demonstration
-ticks as there were corrections does not help; the corrections do. \todo{check wording}}
+ticks as there were corrections does not help; the corrections do.}
 \label{fig:dagger}
 \end{figure}
 
