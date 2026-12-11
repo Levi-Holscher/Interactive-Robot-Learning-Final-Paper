@@ -460,9 +460,7 @@ is best. Dashed lines: scripted autopilot and human demonstrations (other fields
 % corrections scores -738, no better than round 0: the gain comes from the corrections,
 % not from more data. Test fields: HG-DAgger - behavior cloning +406 +- 90 (10/10 pilots).
 
-The HG-Dagger method flies better not because of the extra data gathered, but because of the corrective human teaching provided at critical states where the robot performs poorly on its own.
-The improvements from the corrections show up as both a decrease in wall crashes and asteroid hits. 
-Along with subjectivly looking more compitent while watching game replays, the HG-dagger peformed 406 points better
+The HG-DAgger method flies better not because of the extra data gathered, but because of the corrective human teaching provided at critical states where the robot performs poorly on its own. On the validation fields, three rounds of corrections raised the score of the pilot that sees all 20 asteroids from $-772 \pm 59$ to $-273 \pm 60$ (Fig.~\ref{fig:dagger}). As a control, we instead added about the same number of ordinary demonstration ticks (about 6,900, counted three times like the corrections), which scored $-798 \pm 78$, no better than before. The improvements from the corrections show up as a decrease in both wall crashes and asteroid hits. Wall crashes fell from 19\% to 4\% of runs, and since those runs now reached the goal instead, this accounts for about 300 of the 499 points gained (about 150 for the avoided crashes and 150 for the added goals); asteroid hits fell from 2.76 to 2.37 per run, worth about 200 points. Along with subjectively looking more competent in game replays, the HG-DAgger pilot scored 406 points better than the behavior-cloning pilot on the test fields ($+406 \pm 90$, better on all 10 training seeds).
 
 \begin{figure}[t]
 \centering
