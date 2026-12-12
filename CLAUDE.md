@@ -53,15 +53,16 @@ listing what to say and the exact numbers. Delete the `\todo` when the part is w
 
 ## Status and what is left (Dec 11, evening)
 
-Levi's sections are all written and checked. Still open (search `main.tex` for `\todo`):
+Levi's sections are all written and checked. Still open. Each `\todo` starts with its owner's name, so search `main.tex` for
+`todo{Muktaka` or `todo{Adrian` to find yours:
 
 **Muktaka**
-- [ ] Asteroid game: `\todo{Game description.}` (notes above it: field, actions, win/lose,
+- [ ] Asteroid game: `\todo{Muktaka: Game description.}` (notes above it: field, actions, win/lose,
       same seed = same field, seeds, score)
-- [ ] Human data: `\todo{Demonstration data.}` (who recorded how many runs, clean demos, marks)
-- [ ] Benchmark: `\todo{Benchmark setup.}` (test fields, 10 pilots, intervals, reference
+- [ ] Human data: `\todo{Muktaka: Demonstration data.}` (who recorded how many runs, clean demos, marks)
+- [ ] Benchmark: `\todo{Muktaka: Benchmark setup.}` (test fields, 10 pilots, intervals, reference
       rows; see the overlap note above, don't repeat Levi's numbers)
-- [ ] Does focus pick what people pick?: `\todo{Focus agreement results.}` (the k-table in
+- [ ] Does focus pick what people pick?: `\todo{Muktaka: Focus agreement results.}` (the k-table in
       the notes; this subsection has `\label{sec:agreement}` and Levi's text refers to it,
       so keep the label and the ranking focus > min approach > closest now > random)
       Two versions of the agreement table exist: the paper notes and the slides use the
@@ -70,12 +71,12 @@ Levi's sections are all written and checked. Still open (search `main.tex` for `
       slides the same.
 
 **Adrian**
-- [ ] Introduction: `\todo{Introduction.}`
+- [ ] Introduction: `\todo{Adrian: Introduction.}`
 - [ ] Related work, three paragraphs: attention/saliency, corrections, closest test beds.
       Cite with `\cite{key}` (keys in `references.bib`)
-- [ ] Limitations: `\todo{Limitations (Adrian).}` right after Levi's Discussion paragraph,
+- [ ] Limitations: `\todo{Adrian: Limitations.}` right after Levi's Discussion paragraph,
       which already ends with "These results come with several limitations."
-- [ ] Conclusion: `\todo{Conclusion.}`
+- [ ] Conclusion: `\todo{Adrian: Conclusion.}`
 - Claims stay about this one game (proposal feedback): no "in general" claims.
 
 **Everyone, final pass (after both drafts are in)**

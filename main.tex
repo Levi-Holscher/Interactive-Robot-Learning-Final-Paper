@@ -106,7 +106,7 @@ only 2.1 hits per run, because hits do not end a run.
 %       (HG-DAgger), where the rules rank like their agreement with human marks;
 %    4. an honest negative: a scripted pilot that ignores asteroids still does best,
 %       which exposes a weakness of the task (hits do not end a run).
-\todo{Introduction.}
+\todo{Adrian: Introduction.}
 
 % ======================================================================
 \section{Related Work}
@@ -119,7 +119,7 @@ only 2.1 hits per run, because hits do not end a run.
 % ViSaRL [liang2024visarl]: human-annotated saliency guides visual RL.
 % Difference from us: they work on pixels and gaze; we have people MARK objects
 % (asteroids) on paused frames, and the inputs are object lists, not images.
-\todo{Attention / saliency paragraph.}
+\todo{Adrian: Attention / saliency paragraph.}
 
 \subsection{Learning from human corrections}
 % COACH [celemin2015coach]: corrective advice while the robot acts.
@@ -127,12 +127,12 @@ only 2.1 hits per run, because hits do not end a run.
 % DAgger [ross2011dagger] and HG-DAgger [kelly2019hgdagger]: the human takes over when
 % the learner goes wrong; corrections are added to the training data.
 % Point to make: these two lines of work are usually studied apart; we combine them.
-\todo{Corrections / interactive imitation paragraph.}
+\todo{Adrian: Corrections / interactive imitation paragraph.}
 
 \subsection{Imitation in rotate-and-thrust games}
 % Lunar Lander as an imitation test bed [rahtz2019interface], [wang2020swail]:
 % human demos there are usually imperfect, like ours.
-\todo{Closest test beds paragraph.}
+\todo{Adrian: Closest test beds paragraph.}
 
 % ======================================================================
 \section{Methods}
@@ -148,7 +148,7 @@ only 2.1 hits per run, because hits do not end a run.
 % so humans and pilots can be compared on identical fields.
 % Seeds >= 900,000 reserved: 100 validation fields for tuning, 100 test fields used once.
 % Score: +1000 reach the top, -1000 wall, 0 timeout, -500 per hit.
-\todo{Game description.}
+\todo{Muktaka: Game description.}
 
 \begin{figure}[t]
 \centering
@@ -214,7 +214,7 @@ at its current velocity; the smallest of these; upward speed & 5 \\
 % on validation (5 pilots each).
 % Marks: see next subsection. 93 frames from 9 runs (Levi); 10 frames marked by two
 % people to measure agreement (same rocks 4/10, at least one in common 7/10).
-\todo{Demonstration data.}
+\todo{Muktaka: Demonstration data.}
 
 \subsection{Pruning: choosing which asteroids the pilot sees}
 % THE IDEA BEING TESTED. Pruning = keep k of the 20 asteroid slots visible, hide the rest
@@ -344,7 +344,7 @@ right.}
 % the human (+254) and autopilot (-55, 100%, 10 s) scores and the impact-speed side score.
 % Here: describe the reference rows (what they are, how they were run), but don't repeat
 % those numbers or that discussion; point to Section~\ref{sec:pruning-results} instead.
-\todo{Benchmark setup.}
+\todo{Muktaka: Benchmark setup.}
 
 \subsection{Does focus pick what people pick?}
 \label{sec:agreement}
@@ -357,7 +357,7 @@ right.}
 %   random       ~.05 ... ~.45
 % Focus vs min approach is within noise at this data size. Human-human agreement
 % (same rocks 4/10 frames) as a rough ceiling.
-\todo{Focus agreement results.}
+\todo{Muktaka: Focus agreement results.}
 
 \subsection{Pruning with two learners}
 \label{sec:pruning-results}
@@ -524,14 +524,14 @@ ticks as there were corrections does not help; the corrections do.}
 %    objective, recovering a reward function, harder difficulty.
 Ultimately, having the pilot focus on a subset of the asteroids only matters when the pilot knows how to react to those asteroids. In the behavior cloning trials, only 2--4\% of the runs were hit-free, so which asteroids are hidden doesn't affect performance much: every pruning rule costs about one extra hit per run, and the rules score within noise of each other (Section~\ref{sec:pruning-results}). The human corrections, however, show focused examples of the ship avoiding wall crashes and dodging around asteroids, so the pilot learns how to react when it gets in those situations (Section~\ref{sec:dagger-results}). As the pilot learns to act in these particular situations, the choice of which asteroids it sees starts to matter, and the rules rank in the same order as their agreement with the human focus marks (Section~\ref{sec:agreement}). The human corrections and the human focus marks work together to improve the focus pilot's navigation.
 
-These results come with several limitations. \todo{Limitations (Adrian).}
+These results come with several limitations. \todo{Adrian: Limitations.}
 
 
 % ======================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 % ~0.25 page. Main findings in 3-4 sentences + future work.
-\todo{Conclusion.}
+\todo{Adrian: Conclusion.}
 
 % ======================================================================
 % \nocite{*} lists every entry in references.bib even if not cited yet. Cite in the text
