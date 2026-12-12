@@ -1,5 +1,5 @@
 """
-Build the final-talk deck: slides/final_talk.pptx (10 slides, ~10 minutes).
+Build the final-talk deck: slides/final_talk.pptx (13 slides, ~10 minutes).
 
     python slides/make_slides.py          (needs python-pptx: pip install python-pptx)
 
@@ -127,6 +127,28 @@ def stat(slide, x, y, w, big, label, color=ORANGE, big_size=44):
     text(slide, x, y + 0.85, w, 0.8, label, size=15, color=MUTED)
 
 
+def compare_slide(clip, heading, notes, caption, left, right, watch):
+    """A side-by-side pilot clip with test-field numbers for each side.
+    left/right: (name, color, [(big, label), ...])."""
+    s = new_slide(notes)
+    title(s, heading)
+    vw = video(s, clip, 0.7, 1.75, 4.45, 1556 / 812)
+    text(s, 0.7, 6.48, vw, 0.6, caption, size=13, color=MUTED)
+    x, w = 0.7 + vw + 0.5, 12.73 - (0.7 + vw + 0.5)
+    y = 1.75
+    for name, color, rows in (left, right):
+        text(s, x, y, w, 0.4, name, size=15, bold=True, color=color)
+        y += 0.42
+        for big, label in rows:
+            text(s, x, y, w, 0.5, [[(big, {"size": 24, "bold": True, "color": color,
+                                          "font": HEAD}), ("  " + label, {"size": 14,
+                                          "color": MUTED})]])
+            y += 0.52
+        y += 0.2
+    text(s, x, y + 0.05, w, 6.85 - y, watch, size=14, color=TEXT)
+    return s
+
+
 def style_chart(chart, colors, legend=True, number_format='0'):
     chart.font.name = BODY
     chart.font.size = Pt(13)
@@ -177,7 +199,8 @@ picture(s, os.path.join(FIG, "game_full.png"), 8.6, 0.8, h=5.9)
 
 # ------------------------------------------------------------------ 2. the task
 s = new_slide(
-    "This is one of Muktaka's demonstration runs, played back. The ship rotates and thrusts "
+    "This is one of Muktaka's demonstration runs, played back: no hits, weaving between "
+    "asteroids on the way up. The ship rotates and thrusts "
     "(6 actions), 20 ticks a second. Same seed = same asteroid field whatever the player does, "
     "so humans and pilots can be compared on identical fields. Hits don't end a run (1 s of "
     "invulnerability), walls do. State the question at the bottom. (~1 min)")
@@ -332,7 +355,8 @@ text(s, x, 5.75, 3.4, 1.1, "Pruned HG-DAgger rows run after the main test, reusi
 # ------------------------------------------------------------------ 8. corrections
 s = new_slide(
     "Why HG-DAgger flies better. Left is behavior cloning seeing everything; right is HG-DAgger "
-    "seeing the focus model's 5 (rings show what each pilot sees). One example field: 3 hits "
+    "seeing the focus model's 5 (green rings show what each pilot sees, faint outlines what it "
+    "doesn't). One example field: 3 hits "
     "vs 2. The numbers: three rounds of corrections took the score from −772 to −273 on the "
     "validation fields. Adding the same number of ordinary demo ticks instead: −798, no "
     "better. So it is the corrections, not more data. Walls fell from 19% to 4% of runs, "
@@ -341,7 +365,7 @@ s = new_slide(
 title(s, "Corrections, not more data, make the difference")
 vw = video(s, "pilots", 0.7, 1.75, 4.3, 1556 / 812)
 text(s, 0.7, 6.25, vw, 0.6, "One validation field, same training seed: behavior cloning "
-                            "3 hits, HG-DAgger + focus 2 hits. Rings = what each pilot sees.",
+                            "3 hits, HG-DAgger + focus 2 hits. Green rings = what each pilot sees.",
      size=13, color=MUTED)
 x = 0.7 + vw + 0.55
 stat(s, x, 1.8, 12.73 - x, "−772 → −273", "score after 3 rounds of corrections (validation)",
@@ -349,6 +373,47 @@ stat(s, x, 1.8, 12.73 - x, "−772 → −273", "score after 3 rounds of correct
 stat(s, x, 3.35, 12.73 - x, "−798", "same number of extra demo ticks instead: no gain",
      BC_GREY, big_size=34)
 stat(s, x, 4.9, 12.73 - x, "19% → 4%", "runs ending in a wall (validation)", GREEN, big_size=34)
+
+# ------------------------------------------------------------------ 8b-8d. how each pilot flies
+# Numbers: 100 held-out test fields x 10 pilots (results/final_test.csv and
+# final_test_dagger_pruned.csv in the code repo). Clips: one validation field each, 1.5x speed.
+compare_slide(
+    "cmp_bc_vs_dagger", "Same 5 asteroids, different learner",
+    "Both pilots see only the focus model's top 5, so the only difference is how they were "
+    "trained. Behavior cloning creeps and drifts and takes 29 s; HG-DAgger weaves straight up "
+    "in 9 s. On the test fields: 81% vs 98% reach the goal, winning runs take 37 s vs 22 s. "
+    "(~40 s; the clip plays at 1.5x)",
+    "One validation field, 1.5x speed: behavior cloning 3 hits in 29 s, HG-DAgger 1 hit in 9 s.",
+    ("Behavior cloning + focus", BC_GREY, [("81%", "reach the goal"), ("37 s", "per win"),
+                                           ("3.6", "hits per run")]),
+    ("HG-DAgger + focus", ORANGE, [("98%", "reach the goal"), ("22 s", "per win"),
+                                   ("2.5", "hits per run")]),
+    "Test fields, 10 pilots each.")
+
+compare_slide(
+    "cmp_bc_all_vs_focus", "Behavior cloning: hiding asteroids costs it",
+    "Behavior cloning on the left sees all 20, on the right only the focus top 5. With fewer "
+    "asteroids it is slower and takes more hits: about one more hit per run and 11 s longer "
+    "per win on the test fields. It hits walls less (18% to 10%) but times out more (1.5% to "
+    "9%); with the extra hits the score drops from −745 to −1073. (~40 s)",
+    "One validation field, 1.5x speed: all 20 gets 1 hit in 18 s, focus top 5 gets 2 hits in 28 s.",
+    ("Sees all 20", BC_GREY, [("2.7", "hits per run"), ("26 s", "per win")]),
+    ("Sees focus top 5", GREEN, [("3.6", "hits per run"), ("37 s", "per win")]),
+    "Test fields, 10 pilots each. Walls 18% → 10%, time-outs 1.5% → 9%.")
+
+compare_slide(
+    "cmp_dagger_all_vs_focus", "HG-DAgger: focus keeps it off the walls",
+    "Same comparison for HG-DAgger. Seeing all 20, this pilot heads for the right wall and "
+    "crashes at 13.6 s; with the focus top 5 it takes a longer route and reaches the goal with "
+    "2 hits. On the test fields, wall crashes drop from 6% to 1.6% with the same number of "
+    "hits; that is where focus beats seeing everything (+66 ± 41, 9 of 10 pilots). (~40 s)",
+    "One validation field, 1.5x speed: all 20 hits the right wall at 13.6 s; focus top 5 "
+    "reaches the goal in 38 s with 2 hits.",
+    ("Sees all 20", BC_GREY, [("94%", "reach the goal"), ("5.9%", "hit a wall"),
+                              ("2.4", "hits per run")]),
+    ("Sees focus top 5", GREEN, [("98%", "reach the goal"), ("1.6%", "hit a wall"),
+                                 ("2.5", "hits per run")]),
+    "Test fields, 10 pilots each.")
 
 # ------------------------------------------------------------------ 9. takeaways
 s = new_slide(

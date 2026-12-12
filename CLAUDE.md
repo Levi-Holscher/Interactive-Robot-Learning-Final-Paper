@@ -93,7 +93,10 @@ Levi's sections are all written and checked. Still open. Each `\todo` starts wit
 
 **Slides (talk Dec 13, 10 min):** `slides/final_talk.pptx` in this repo, with game clips in
 `slides/media/`. Graded partly on how we used the proposal feedback: keep the slide on the
-one-game scope. Rebuild with `python slides/make_slides.py` (needs python-pptx).
+one-game scope. Rebuild with `python slides/make_slides.py` (needs python-pptx). 13 slides;
+slides 9-11 are side-by-side pilot clips (1.5x speed) with test-field numbers; at ~40 s each
+they are the first to shorten if the talk runs long. Clips are made by `make_talk_clips.py`
+in the code repo.
 
 ## Rules for editing
 
