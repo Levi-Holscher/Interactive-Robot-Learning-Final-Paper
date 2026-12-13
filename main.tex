@@ -150,6 +150,12 @@ only 2.1 hits per run, because hits do not end a run.
 % Score: +1000 reach the top, -1000 wall, 0 timeout, -500 per hit.
 \todo{Muktaka: Game description.}
 
+As in Fig~\ref{fig:game} (a), a player controls a space vehicle that must make its way from the start position at the bottom of an asteroid field, past the horizontal green line at the top, without hitting the edges marked in red. The player tries to achieve this objective while minimizing collisions with asteroids and avoiding timing out (60 seconds). The secondary objectives of avoiding timing out and minimizing collisions are unknown to our learning algorithm, and our goal is to have good behavior around these secondary objectives emerge from data.
+
+The asteroids spawn from the margins with random sizes and velocities. These asteroids may collide elastically with each other or collide and pass through the vehicle. An asteroid that has collided with a vehicle can no longer collide with the vehicle again and becomes a ghost.
+
+The player controls a space vehicle via the left and right arrow keys and the spacebar. The left and right arrow keys adjust the heading of the spacecraft in even increments, and the spacebar produces a fixed amount of thrust up to a maximum speed.
+
 \begin{figure}[t]
 \centering
 % Pictures made by make_paper_figures.py in the code repo (a real frame of a human demo).
