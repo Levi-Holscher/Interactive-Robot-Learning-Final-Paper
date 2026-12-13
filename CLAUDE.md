@@ -5,6 +5,23 @@ Code, data and every number come from the code repo
 (Levi-Holscher/Asteroids_Interactive_Robot_Learning); its CLAUDE.md and
 `docs/focus_experiments.md` explain the experiments in detail.
 
+## Start here, every session (Claude: do this before anything else)
+
+This file changes as the paper moves along (status, who is doing what, numbers). Three people
+and Overleaf edit the same repo, so:
+1. **Get the latest.** In Overleaf: Menu → GitHub → "Pull GitHub changes into Overleaf".
+   In a local clone: `git pull`. If you edited in Overleaf, first push from Overleaf
+   (Menu → GitHub → "Push Overleaf changes to GitHub") and then `git pull` here.
+2. **Claude: if the pull changed this file, read it again before editing.** It was loaded at
+   the start of the session, so an older copy may be in your context. Follow the newest one.
+3. **When you finish a part:** delete its `\todo`, tick its box under "Status" below, commit
+   with a short message and push. Then pull in Overleaf, so the others see it.
+4. **Push small and often** (after each paragraph or section, not once at the end), so
+   two people's edits rarely touch the same lines.
+5. **Merge conflict:** don't force-push or delete anyone's text. Overleaf puts conflicting
+   edits on an `overleaf-<date>` branch; merge it into `main`, keeping both people's text, or
+   ask Levi.
+
 ## What the paper argues
 
 A pilot learns to fly a ship through an asteroid field from human demonstrations. People
@@ -92,11 +109,13 @@ Levi's sections are all written and checked. Still open. Each `\todo` starts wit
 - [ ] Read it start to finish once for flow: the sections were written by three people.
 
 **Slides (talk Dec 13, 10 min):** `slides/final_talk.pptx` in this repo, with game clips in
-`slides/media/`. Graded partly on how we used the proposal feedback: keep the slide on the
-one-game scope. Rebuild with `python slides/make_slides.py` (needs python-pptx). 13 slides;
-slides 9-11 are side-by-side pilot clips (1.5x speed) with test-field numbers; at ~40 s each
-they are the first to shorten if the talk runs long. Clips are made by `make_talk_clips.py`
-in the code repo.
+`slides/media/`. **Since Dec 13 the deck is edited by hand in PowerPoint: don't run
+`slides/make_slides.py` again**, it would overwrite those edits (it only shows how the first
+version was built). 12 slides; slides 8-10 are side-by-side pilot clips (1.5x speed) with
+test-field numbers, the first to shorten if the talk runs long. Clips are made by
+`make_talk_clips.py` in the code repo; to update one, replace the video inside the deck
+(PowerPoint: right-click the video → Change Video), not by rebuilding. Close PowerPoint
+before anyone (or Claude) edits the .pptx with a script.
 
 ## Rules for editing
 
