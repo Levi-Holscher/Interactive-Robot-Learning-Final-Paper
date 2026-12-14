@@ -108,6 +108,25 @@ only 2.1 hits per run, because hits do not end a run.
 %       which exposes a weakness of the task (hits do not end a run).
 \todo{Adrian: Introduction.}
 
+Robots that utilize imitation learning often see far more than what matters for the task. A perfect example is the food delivery robots students may see on campus every day. While there are a lot of students passing through the busy areas of the campus, only a few are on the colliding path. Thus, to ensure good results the robot must learn which objects are important and which ones are irrelevant. In the context of imitation learning, this problem comes down to being able to learn which parts of the scene a human pays attention to.
+While demonstrations show what a person did, they do not show what they were paying attention to. Combined with often limited data learner can perceive, it can only latch onto objects that merely happened to be present, which is not always the same as the objects that are core to the action that human chose. People narrow their attention naturally: a driver or pilot know which things matter now and only look at those, chess players will start by looking at the moves that are the most intuitive to them and then branch out. 
+In this paper, we test whether a robot learner benefits from a similar narrowing when people tell it directly what matters. Our test bed is a simplified game in which a pilot flies a spaceship through a region of moving asteroids (Fig.~\ref{fig:game}), to achieve a certain vertical distance (moving out of region means losing the game).
+In this study, people provide two kinds of data: flying demonstrations (actual games they played) and focus marks that allow human to select asteroids in a frozen frame of a demonstration which are relevant for the next move. A small focus model learns from these marks to score each of the 20 nearest asteroids and prunes them down to 5. Because our pilot sees a list of asteroid objects instead, a human mark applies directly to one input, and we can compare the focus model with simple rules that need no human data, i.e. keeping the 5 asteroids that are closest now, the 5 that will pass closest to the ship, or 5 at random.
+A pruning rule can only matter if the pilot reacts to what it sees. We therefore test every rule with two learners. Behavior cloning copies the demonstrations directly, while HG-DAgger~\cite{kelly2019hgdagger} lets a person take over while the pilot flies, and the pilot learns what to do in the situations its own mistakes lead to.
+Our contributions are:
+\begin{itemize}
+\item a freeze-frame marking tool and a focus model trained on human marks of which
+asteroids matter,
+\item a side-by-side test of four ways to choose 5 asteroids (focus, min approach, closest
+now, and random) and of seeing all 20, each with two learners, on 100 held-out fields;
+\item the finding that, in this game, human-guided focus helps only once the learner is
+corrected (HG-DAgger), where the rules rank in the same order as their agreement with
+human marks,
+\item a negative result: a scripted pilot that ignores asteroids still does best, which
+exposes a weakness of the task (Section~\ref{sec:pruning-results}).
+\end{itemize}
+
+
 % ======================================================================
 \section{Related Work}
 \label{sec:related}
@@ -213,9 +232,15 @@ end a run (Section~\ref{sec:pruning-results}).
 % so humans and pilots can be compared on identical fields.
 % Seeds >= 900,000 reserved: 100 validation fields for tuning, 100 test fields used once.
 % Score: +1000 reach the top, -1000 wall, 0 timeout, -500 per hit.
-\todo{Muktaka: Game description.}
 
-As in Fig~\ref{fig:game} (a), a player controls a space vehicle that must make its way from the start position at the bottom of an asteroid field, past the horizontal green line at the top, without exiting the field via the sides or bottom (red edges) or timing out (60 seconds). The player controls a space vehicle via the left and right arrow keys and the spacebar. The left and right arrow keys adjust the heading of the spacecraft in even increments, and the spacebar produces a fixed amount of thrust up to a maximum speed. Hitting the sides or timing out terminates the game.
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{Asteroids Game Display.png}
+    \caption{Game display showing the various elements of the game. The ship is at the standard start position in an field of asteroids of various sizes and velocities. The player must reach the goal line at the top (in green) while remaining within the boundary (the other three sides of the rectangle, marked in red). An asteroid has already collided with the ship, causing it to be inactive and no longer pose a threat.}
+    \label{fig:game_display}
+\end{figure}
+
+As in Fig~\ref{fig:game_display}, a player controls a space vehicle that must make its way from the start position at the bottom of an asteroid field, past the horizontal green line at the top, without exiting the field via the sides or bottom (red edges) or timing out (60 seconds). The player controls a space vehicle via the left and right arrow keys and the spacebar. The left and right arrow keys adjust the heading of the spacecraft in even increments, and the spacebar produces a fixed amount of thrust up to a maximum speed. Reaching the goal line, leaving through the sides or bottom, or timing out ends the run.
 
 While making their way to the top, the player must avoid colliding with the asteroids that traverse the field. These asteroids spawn from the margins with random sizes and velocities. These asteroids may collide elastically with each other or collide and pass through the player's vehicle. An asteroid that has collided with the vehicle can no longer collide with the vehicle again and becomes a ghost. Note that colliding with an asteroid, although undesirable, does not terminate the game.
 
@@ -231,7 +256,6 @@ For evaluation purposes only, upon termination, the player receives $+1000$ poin
 % on validation (5 pilots each).
 % Marks: see next subsection. 93 frames from 9 runs (Levi); 10 frames marked by two
 % people to measure agreement (same rocks 4/10, at least one in common 7/10).
-\todo{Muktaka: Demonstration data.}
 
 There are two modes of play used for data collection: (1) Demo collection, where a human demonstrates moving through the field end to end, and (2) Intervention collection, where a learned policy drives the player vehicle, and the human may take over and release control at any time.
 
@@ -239,7 +263,7 @@ The game collects the states of every asteroid in the field, the state of the pl
 
 Demos (mode (1)) were collected in two scenarios (1) Normal start, where the player starts at a consistent start position near the bottom-center of the field with zero velocity and a uniformly random heading, and (2) Towards-wall start, where the player starts at a random position near an edge with a uniformly random heading and a random velocity with a component towards that edge. Scenario (2) was introduced to reduce the impact of covariate shift, where a trained policy would not be able to recover when the vehicle was hurtling towards an edge, a scenario not typically encountered in human data.
 
-126 runs were collected in scenario (1) by Muktaka Joshipura, with 41 runs succeeding with 0 collisions with asteroids and 38 runs succeeding with 1 asteroid collision. 64 runs were collected in scenario (2) by Levi Holscher, with 22 runs succeeding with 0 asteroid hits and 19 runs succeeding with one asteroid hit. Of these runs, only runs with at most 1 asteroid hits were used for seeding our models via behavior cloning.
+126 runs were collected in scenario (1) by Muktaka Joshipura, with 41 runs succeeding with 0 collisions with asteroids and 38 runs succeeding with 1 asteroid collision. 64 runs were collected in scenario (2) by Levi Holscher, with 22 runs succeeding with 0 asteroid hits and 19 runs succeeding with one asteroid hit. Of these runs, only winning runs with at most one hit (120 runs) were used for seeding our models via behavior cloning.
 
 % From scenario (1), 93 frames were for which asteroids to focus on by Levi Holscher, and 10 frames were marked by Muktaka Joshipura, with 10 frames in common. This overlap gave us a preliminary idea of human agreement on focus: 4 out of 10 frames had full agreement on asteroids, while 7 out of 10 had agreement on at least one asteroid.
 
@@ -430,7 +454,6 @@ right.}
 % the human (+254) and autopilot (-55, 100%, 10 s) scores and the impact-speed side score.
 % Here: describe the reference rows (what they are, how they were run), but don't repeat
 % those numbers or that discussion; point to Section~\ref{sec:pruning-results} instead.
-\todo{Muktaka: Benchmark setup.}
 
 \begin{figure}[t]
 \centering
@@ -474,9 +497,9 @@ is best. Dashed lines: scripted autopilot and human demonstrations (other fields
 \label{fig:main}
 \end{figure}
 
-In order to test how well raw behavioral cloning on the base dat, and our focus-informed models could derive a good policy as compared to (1) the demonstrating human and (2) a simple autopilot that simply turns to point up then charges to the finish ignoring asteroids, we performed the following benchmark.
+In order to test how well raw behavioral cloning on the base demos and HG-Dagger could derive a good policy as compared to (1) the demonstrating humans in the base demos and (2) a simple autopilot that simply turns to point up then charges to the finish ignoring asteroids, we performed the following benchmark:
 
-For our ``All 20 nearest'' model, we trained the model with 10 different initialization and data order seeds for 15 epochs and determined the 95\% confidence interval for the score by our scoring mechanism. (Fig~(\ref{fig:main})) For our HG-Dagger models
+For behavioral cloning on the demos, we trained the model with 10 different initialization and data order seeds for 15 epochs and determined the 95\% confidence interval for the score by our scoring mechanism. For our HG-DAgger method, we performed 3 rounds of training, using 10 different seeds for the final round. We determined the score distribution for all focusing strategies (all 20 nearest, using our focus model, min approach, closest now, and picking random asteroids). The results are detailed in Fig~(\ref{fig:main}).
 
 
 
@@ -493,7 +516,6 @@ For our ``All 20 nearest'' model, we trained the model with 10 different initial
 % (same rocks 4/10 frames) as a rough ceiling.
 % Figure: Fig.~\ref{fig:agreement} (same numbers as slide 5; made by make_agreement_figure.py
 % in the code repo). Mention it in the text.
-\todo{Muktaka: Focus agreement results.}
 
 \begin{figure}[t]
 \centering
@@ -508,9 +530,9 @@ setting, the focus model keeps every marked asteroid in 97\% of frames.
 
 In order to test how well our focus model performs at representing human preference for focus as compared to simple heuristics, we compared the chance that all human-selected asteroids are picked up by (1) our focus model, (2) a min-approach model, which picks the asteroids which---given no acceleration---would come closest to our ship, and (3) a closest-now model, which picks the asteroids closest in the current frame to the vehicle (Fig~(\ref{fig:agreement})).
 
-To measure the performance of our focus model, we split the collected frame focus data (all frames with at least one asteroid marked up) into 5 folds, train our focus model on each of those folds, and average the performance on the held out folds. 
+To measure the performance of our focus model, we split the collected frame focus data (all frames with at least one asteroid marked up) into 5 folds, train on four folds, test on the held-out fold, and repeat so each fold is held out once; folds are split by run. 
 
-We find that on our data, the focus model outperforms both simple heuristics on predicting what a human would report needing to focus on. When picking the top 5 asteroids to focus on, the focus model picked what the human selected 97\% of the time.
+We find that on our data, the focus model clearly beats closest now (97\% vs 81\% at top 5) and matches min approach (93\%) within noise on predicting what a human would report needing to focus on. When picking the top 5 asteroids to focus on, the focus model picked what the human selected 97\% of the time.
 
 \subsection{Pruning with two learners}
 \label{sec:pruning-results}
@@ -636,7 +658,7 @@ ticks as there were corrections does not help; the corrections do.}
 %    without pruning.
 %  - What we planned but did not do: live correction of the focus itself, the GAIL
 %    objective, recovering a reward function, harder difficulty.
-Ultimately, having the pilot focus on a subset of the asteroids only matters when the pilot knows how to react to those asteroids. In the behavior cloning trials, only 2--4\% of the runs were hit-free, so which asteroids are hidden doesn't affect performance much: every pruning rule costs about one extra hit per run, and the rules score within noise of each other (Section~\ref{sec:pruning-results}). The human corrections, however, show focused examples of the ship avoiding wall crashes and dodging around asteroids, so the pilot learns how to react when it gets in those situations (Section~\ref{sec:dagger-results}). As the pilot learns to act in these particular situations, the choice of which asteroids it sees starts to matter, and the rules rank in the same order as their agreement with the human focus marks (Section~\ref{sec:agreement}). The human corrections and the human focus marks work together to improve the focus pilot's navigation.
+Ultimately, having the pilot focus on a subset of the asteroids only matters when the pilot knows how to react to those asteroids. In the pruned behavior cloning trials, only 3--5\% of the runs were hit-free, so which asteroids are hidden doesn't affect performance much: every pruning rule costs about one extra hit per run, and the rules score within noise of each other (Section~\ref{sec:pruning-results}). The human corrections, however, show focused examples of the ship avoiding wall crashes and dodging around asteroids, so the pilot learns how to react when it gets in those situations (Section~\ref{sec:dagger-results}). As the pilot learns to act in these particular situations, the choice of which asteroids it sees starts to matter, and the rules rank in the same order as their agreement with the human focus marks (Section~\ref{sec:agreement}). The human corrections and the human focus marks work together to improve the focus pilot's navigation.
 
 These results come with several limitations. \todo{Adrian: Limitations.}
 
@@ -673,7 +695,7 @@ apart would need more marked frames, from more people.
 
 Fourth, the demonstrations come from very few people. The 126 demonstration runs were all
 recorded by one person, and the 64 runs that start near a wall, which show the pilot how to get
-away from walls, by another. Training uses only the clean runs (at most one hit), because they
+away from walls, by another. Training uses only the clean runs (winning runs with at most one hit), because they
 produced better pilots than using every run, which leaves even fewer examples. The pilots
 therefore copy a small number of flying styles, and the demonstrations rarely show how to
 recover after a mistake, which is the gap the corrections had to fill.
