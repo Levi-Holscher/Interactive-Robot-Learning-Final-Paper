@@ -133,12 +133,14 @@ One of the useful signals for imitation learning is checking where human looks, 
 % Point to make: these two lines of work are usually studied apart; we combine them.
 \todo{Adrian: Corrections / interactive imitation paragraph.}
 
-Behavior cloning notoriously fails when faced with states that were not covered by given demonstrations. Hence, DAgger \cite{ross2011dagger} utilizes expert (human) labels for the states learner visits, and retraining on them. HG-Dagger \cite{kelly2019hgdagger} makes the annotation process more practical for people by having humans intervene only when learner makes mistakes, and only adds those corrected segments to the training data. We utilize this approach for the introduced game. There are also other forms of correction outside of Behavior Clonning, and DAgger, such as COACH \cite{celemin2015coach}, uses continuous corrections as the agent runs \cite{hedlund2025lifi}.
+Behavior cloning notoriously fails when faced with states that were not covered by given demonstrations. Hence, DAgger \cite{ross2011dagger} utilizes expert (human) labels for the states learner visits, and retraining on them. HG-Dagger \cite{kelly2019hgdagger} makes the annotation process more practical for people by having humans intervene only when learner makes mistakes, and only adds those corrected segments to the training data. We utilize this approach for the introduced game. There are also other forms of correction outside of Behavior Cloning, and DAgger, such as COACH \cite{celemin2015coach}, where user provides continuous corrections as the agent runs. On the other hand, LIFI~\cite{hedlund2025lifi} learns feature that explains the robot's mistake from the interventions. We however, keep two signals appart, the human marks decide what the pilot sees, and human corrections decide how it flies (both were collected during data gathering).
 
 \subsection{Imitation in rotate-and-thrust games}
 % Lunar Lander as an imitation test bed [rahtz2019interface], [wang2020swail]:
 % human demos there are usually imperfect, like ours.
 \todo{Adrian: Closest test beds paragraph.}
+
+Lunar Lander, is a common small test bed for imitation and human-in-the-loop learning~\cite{rahtz2019interface,wang2020swail}. This is a problem with similar steering dynamics to the ones we proposed in the game we introduced. Our game replaces its single landing goal with a field of many moving asteroids, so what the pilot should look at becomes a real question.
 
 % ======================================================================
 \section{Methods}
@@ -183,9 +185,6 @@ Demos (mode (1)) were collected in two scenarios (1) Normal start, where the pla
 126 runs were collected in scenario (1) by Muktaka Joshipura, with 41 runs succeeding with 0 collisions with asteroids and 38 runs succeeding with 1 asteroid collision. 64 runs were collected in scenario (2) by Levi Holscher, with 22 runs succeeding with 0 asteroid hits and 19 runs succeeding with one asteroid hit. Of these runs, only runs with at most 1 asteroid hits were used for seeding our models via behavior cloning.
 
 % From scenario (1), 93 frames were for which asteroids to focus on by Levi Holscher, and 10 frames were marked by Muktaka Joshipura, with 10 frames in common. This overlap gave us a preliminary idea of human agreement on focus: 4 out of 10 frames had full agreement on asteroids, while 7 out of 10 had agreement on at least one asteroid.
-
-\subsection{Pilot models}
-
 
 
 \begin{figure}[t]
