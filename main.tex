@@ -432,6 +432,8 @@ right.}
 % those numbers or that discussion; point to Section~\ref{sec:pruning-results} instead.
 \todo{Muktaka: Benchmark setup.}
 
+In order to test how well our LfD system could derive a good policy as compared to (1) the demonstrating human and (2) a simple autopilot that simply turns to point up then charges to the finish ignoring asteroids, we performed the following comparison (Fig~(\ref{fig:}
+
 
 
 \subsection{Does focus pick what people pick?}
@@ -462,7 +464,7 @@ setting, the focus model keeps every marked asteroid in 97\% of frames.
 
 In order to test how well our focus model performs at representing human preference for focus as compared to simple heuristics, we compared the chance that all human-selected asteroids are picked up by (1) our focus model, (2) a min-approach model, which picks the asteroids which---given no acceleration---would come closest to our ship, and (3) a closest-now model, which picks the asteroids closest in the current frame to the vehicle (Fig~(\ref{fig:agreement})).
 
-To perform this comparison, we 
+To measure the performance of our focus model, we split the collected frame focus data (all frames with at least one asteroid marked up) into 5 folds, train our focus model on each of those folds, and average the performance on the held out folds. 
 
 We find that on our data, the focus model outperforms both simple heuristics on predicting what a human would report needing to focus on. When picking the top 5 asteroids to focus on, the focus model picked what the human selected 97\% of the time.
 
@@ -639,7 +641,9 @@ These results come with several limitations. \todo{Adrian: Limitations.}
 \section{Conclusion}
 \label{sec:conclusion}
 % ~0.25 page. Main findings in 3-4 sentences + future work.
-\todo{Adrian: Conclusion.}
+In this project, people marked which asteroids influenced their flying on paused frames, and a focus model learned from those marks which asteroids mattered most. This focus model then hid all but the 5 most important asteroids from two different kinds of pilots, a behavior cloning pilot and an HG-DAgger pilot. We found that having the pilot focus on only the most influential asteroids did not help the behavior cloning pilot, and even made it worse, because it had not made significant progress in learning how to dodge asteroids, only how to make it to the goal. However, for our HG-DAgger pilot, which was more capable of dodging asteroids, focusing on the most critical asteroids provided a meaningful improvement in navigation over seeing all 20 asteroids, a more complete picture of the asteroid field. We also found that our focus model was effective in choosing the asteroids that humans found most important: when its top 5 asteroids were kept, all human-marked asteroids were included in 97\% of frames.
+
+There are several ways to expand this project, and as mentioned earlier, additional data collection with HG-DAgger corrections while the focus pilots fly is the clearest next step. Beyond that, improving the focus model while the pilot flies (HG-DAgger for the focus itself) could be an interesting thing to study, especially at increased difficulty levels with more asteroids. Other robot learning techniques, such as inverse reinforcement learning used with a focused pilot, also offer exciting opportunities for further research.
 
 % ======================================================================
 % \nocite{*} lists every entry in references.bib even if not cited yet. Cite in the text
