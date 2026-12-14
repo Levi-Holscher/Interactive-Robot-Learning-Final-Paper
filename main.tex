@@ -117,7 +117,7 @@ Our contributions are:
 \item a freeze-frame marking tool and a focus model trained on human marks of which
 asteroids matter,
 \item a side-by-side test of four ways to choose 5 asteroids (focus, min approach, closest
-now, and random) and of seeing all 20, each with two learners, on 100 held-out fields;
+now, and random) and of seeing all 20, each with two learners, on 100 held-out fields,
 \item the finding that, in this game, human-guided focus helps only once the learner is
 corrected (HG-DAgger), where the rules rank in the same order as their agreement with
 human marks,
@@ -240,7 +240,7 @@ As in Fig.~\ref{fig:game_display}, a player controls a space vehicle that must m
 
 While making their way to the top, the player must avoid colliding with the asteroids that traverse the field. These asteroids spawn from the margins with random sizes and velocities. These asteroids may collide elastically with each other or collide and pass through the player's vehicle. An asteroid that has collided with the vehicle can no longer collide with the vehicle again and becomes inactive. Note that colliding with an asteroid, although undesirable, does not terminate the game.
 
-For evaluation purposes only, upon termination, the player receives $+1000$ points for a successful run where the player reaches the top, $-1000$ points for a failed run where the player hits a red boundary, and $0$ points for a time out. $500$ points are deducted each time a player collides with a new asteroid. Note that this score is not used as a training objective, but rather as a heuristic measurement tool of human and robot performance.
+For evaluation purposes only, upon termination, the player receives $+1000$ points for a successful run where the player reaches the top, $-1000$ points for a failed run where the player hits a red boundary, and $0$ points for a time out. $500$ points are deducted each time a player collides with a new asteroid. Note that this score is not used as a training objective, but rather as a heuristic measurement tool for human and robot performance.
 
 
 
