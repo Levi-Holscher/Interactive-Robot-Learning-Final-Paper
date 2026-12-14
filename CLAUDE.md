@@ -68,15 +68,15 @@ random −346 vs autopilot −745; score chosen after seeing results).
 Each unfinished part has a `\todo{...}` (red in the PDF) and `%` comment notes above it
 listing what to say and the exact numbers. Delete the `\todo` when the part is written.
 
-## Status and what is left (Dec 11, evening)
+## Status and what is left (Dec 13, 9 pm)
 
 Levi's sections are all written and checked. Still open. Each `\todo` starts with its owner's name, so search `main.tex` for
 `todo{Muktaka` or `todo{Adrian` to find yours:
 
 **Muktaka**
-- [ ] Asteroid game: `\todo{Muktaka: Game description.}` (notes above it: field, actions, win/lose,
+- [x] Asteroid game: `\todo{Muktaka: Game description.}` (notes above it: field, actions, win/lose,
       same seed = same field, seeds, score)
-- [ ] Human data: `\todo{Muktaka: Demonstration data.}` (who recorded how many runs, clean demos, marks)
+- [x] Human data: `\todo{Muktaka: Demonstration data.}` (who recorded how many runs, clean demos, marks)
 - [ ] Benchmark: `\todo{Muktaka: Benchmark setup.}` (test fields, 10 pilots, intervals, reference
       rows; see the overlap note above, don't repeat Levi's numbers)
 - [ ] Does focus pick what people pick?: `\todo{Muktaka: Focus agreement results.}` (the k-table in
@@ -89,12 +89,45 @@ Levi's sections are all written and checked. Still open. Each `\todo` starts wit
 
 **Adrian**
 - [ ] Introduction: `\todo{Adrian: Introduction.}`
-- [ ] Related work, three paragraphs: attention/saliency, corrections, closest test beds.
+- [x] Related work, three paragraphs: attention/saliency, corrections, closest test beds.
       Cite with `\cite{key}` (keys in `references.bib`)
-- [ ] Limitations: `\todo{Adrian: Limitations.}` right after Levi's Discussion paragraph,
+- [x] Limitations: `\todo{Adrian: Limitations.}` right after Levi's Discussion paragraph,
       which already ends with "These results come with several limitations."
-- [ ] Conclusion: `\todo{Adrian: Conclusion.}`
+- [x] Conclusion (Levi wrote it, Dec 13)
 - Claims stay about this one game (proposal feedback): no "in general" claims.
+
+**Fix list (running, started Dec 13, 9 pm). Clear errors first. Tick when fixed; add new
+ones at the bottom of the right group. Numbers are from the results files in the code repo.**
+
+Clear errors (wrong facts)
+- [ ] Discussion (Levi): "only 2--4\% of the runs were hit-free". Real numbers: pruned
+      behavior cloning runs 3--5\% hit-free (random 2.6, closest now 3.5, min approach 5.0,
+      focus 5.2\%); seeing all 20, 13\%. E.g. "only 3--5\% of the pruned behavior cloning
+      runs were hit-free (13\% when it sees all 20)".
+- [ ] Focus agreement (Muktaka): the folds are described backwards. Each fold is held out
+      once: train on the other 4, test on the held-out one; folds are split by run.
+- [ ] Focus agreement (Muktaka): "outperforms both simple heuristics" is too strong. It
+      clearly beats closest now (97 vs 81\% at top 5) but is within noise of min approach
+      (97 vs 93\%), which Limitations also says. E.g. "beats closest now and matches min approach".
+- [ ] Benchmark (Muktaka, in progress): the human line in Fig.~\ref{fig:main} is from the
+      human demos on other fields, not the test fields; say so if comparing with it.
+- [ ] Human data + Limitations: "runs with at most 1 hit" / "clean runs (at most one hit)":
+      training uses *winning* runs with at most 1 hit (79 normal start + 41 near-wall = 120).
+- [ ] Game description: "Hitting the sides or timing out terminates the game". It also
+      ends at the bottom wall and when the ship crosses the goal line.
+- [ ] Related work (Adrian): check "48 participants on household manipulation tasks" for
+      LIFI against the LIFI paper.
+
+Small fixes
+- [ ] Benchmark: "base dat" → "base data"; "(Fig~(\ref{fig:main}))" → "(Fig.~\ref{fig:main})";
+      "HG-Dagger" → "HG-DAgger"; last sentence unfinished ("For our HG-Dagger models").
+- [ ] Delete every `\todo` that sits above finished text (related work ×3, game, human data,
+      focus agreement, Limitations).
+
+Length
+- [ ] Check the page count in Overleaf. ~5,000 words of text plus 4 figures and 2 tables is
+      likely over 8 pages. Cut Methods first ("Two learners" is ~860 words); Limitations
+      (~700 words) is also longer than planned.
 
 **Everyone, final pass (after both drafts are in)**
 - [ ] No `\todo` left; no `%` notes that contradict the text.
