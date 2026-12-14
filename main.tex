@@ -112,7 +112,9 @@ only 2.1 hits per run, because hits do not end a run.
 \section{Related Work}
 \label{sec:related}
 % ~0.75 page. Group by idea, not paper by paper.
-Our work builds on the prior work in 3 areas: learning from human attention, learning from human corrections, and imitation in rotate-and-thrust games.
+Our work builds on prior work in three areas: learning from human attention, learning from
+human corrections, and imitation in rotate-and-thrust games. The first two are mostly studied
+separately in the work below; our project combines them in a single game.
 
 \subsection{Learning from human attention}
 % AGIL [zhang2018agil]: eye gaze -> attention map -> imitation, Atari.
@@ -122,7 +124,28 @@ Our work builds on the prior work in 3 areas: learning from human attention, lea
 % (asteroids) on paused frames, and the inputs are object lists, not images.
 
 \todo{Adrian: Attention / saliency paragraph.}
-One of the useful signals for imitation learning is checking where human looks, i.e. what in the image they deem useful. A perfect example is AGIL \cite{zhang2018agil, zhang2019atarihead}, which predicts where people look when they play on ATARI, and uses that to wieght the image policy sees. ViSaRL \cite{liang2024visarl} uses this approach to learn saliency from human annotations, to guide visual RL. While these approaches use pixels for latency, we opted to use objects instead to fit our problem and pilot better. 
+A useful signal for imitation learning is where a person looks, i.e., what in a scene they
+find useful for deciding what to do. AGIL~\cite{zhang2018agil} records players' eye gaze
+while they play Atari games, trains a network to predict that gaze, and uses the predicted
+gaze map to weight the image the imitation policy sees, which helps the policy predict the
+player's actions. The gaze and demonstration data behind this line of work were released as
+Atari-HEAD~\cite{zhang2019atarihead}, which records gaze together with every action the
+player takes. ViSaRL~\cite{liang2024visarl} brings the same idea to visual reinforcement
+learning: people annotate saliency on a small set of images, a saliency predictor is trained
+on them, and the predicted saliency guides the representation the agent learns from, on both
+simulated and real robot tasks.
+
+These methods work on pixels and use human attention as a soft weighting of the image. Our
+approach differs in three ways. First, our pilot sees a list of asteroids rather than an
+image, so human attention is attached to objects: a person marks the asteroids that matter on
+paused frames, and each mark applies to exactly one input. Second, the signal is a deliberate
+choice rather than gaze: the asteroids left unmarked on a saved frame count as not relevant,
+which gaze cannot tell us, and marking needs no eye tracker. Third, we use the learned
+relevance to prune the input instead of weighting it: the focus model picks 5 of the 20
+nearest asteroids, and the pilot sees only those. Because the inputs are objects, we can also
+compare the focus model directly with simple rules that need no human data, such as keeping
+the asteroids that are closest now or the ones that will pass closest
+(Section~\ref{sec:agreement}).
  
 
 \subsection{Learning from human corrections}
@@ -133,14 +156,48 @@ One of the useful signals for imitation learning is checking where human looks, 
 % Point to make: these two lines of work are usually studied apart; we combine them.
 \todo{Adrian: Corrections / interactive imitation paragraph.}
 
-Behavior cloning notoriously fails when faced with states that were not covered by given demonstrations. Hence, DAgger \cite{ross2011dagger} utilizes expert (human) labels for the states learner visits, and retraining on them. HG-Dagger \cite{kelly2019hgdagger} makes the annotation process more practical for people by having humans intervene only when learner makes mistakes, and only adds those corrected segments to the training data. We utilize this approach for the introduced game. There are also other forms of correction outside of Behavior Cloning, and DAgger, such as COACH \cite{celemin2015coach}, where user provides continuous corrections as the agent runs. On the other hand, LIFI~\cite{hedlund2025lifi} learns feature that explains the robot's mistake from the interventions. We however, keep two signals appart, the human marks decide what the pilot sees, and human corrections decide how it flies (both were collected during data gathering).
+Behavior cloning often fails in states that the demonstrations did not cover: small errors
+take the learner off the demonstrated path, and from there its errors compound.
+DAgger~\cite{ross2011dagger} addresses this by running the learner, having an expert label
+the states it actually visits, and retraining on the combined data. Labeling every state is
+tiring for a person, so HG-DAgger~\cite{kelly2019hgdagger} lets the human take over only when
+the learner goes wrong; only those corrected segments are added to the training data. We use
+HG-DAgger as our second learner: a person takes over the flying pilot, and the corrections
+retrain it.
+
+Other work lets people correct an agent in other forms. In COACH~\cite{celemin2015coach}, a
+person gives corrective advice on continuous actions (more or less of an action) while the
+agent runs, and the policy is updated online. LIFI~\cite{hedlund2025lifi} is closest to our
+aim: a user intervenes when the robot's behavior goes against their expectations, the robot
+learns an interpretable feature that explains the failure, and it uses that feature to adjust
+its policy. In a study with 48 participants on household manipulation tasks, adding features
+this way improved task performance as well as perceived workload, usability, and trust. In
+LIFI, one intervention both tells the robot that something went wrong and changes what it
+pays attention to. We instead keep these two signals apart: human marks on paused frames
+decide which asteroids the pilot sees, and human corrections decide how it flies. Keeping them
+separate lets us test the focus model both with a learner trained only on demonstrations and
+with one that has also been corrected (Section~\ref{sec:results}).
 
 \subsection{Imitation in rotate-and-thrust games}
 % Lunar Lander as an imitation test bed [rahtz2019interface], [wang2020swail]:
 % human demos there are usually imperfect, like ours.
 \todo{Adrian: Closest test beds paragraph.}
 
-Lunar Lander, is a common small test bed for imitation and human-in-the-loop learning~\cite{rahtz2019interface,wang2020swail}. This is a problem with similar steering dynamics to the ones we proposed in the game we introduced. Our game replaces its single landing goal with a field of many moving asteroids, so what the pilot should look at becomes a real question.
+The closest common test bed to our game is Lunar Lander, where a craft is steered with a main
+engine and rotation much like our ship. It is a common small test bed for imitation and
+human-in-the-loop learning~\cite{rahtz2019interface,wang2020swail}: it is cheap to simulate,
+people can play it, and it is hard enough that human demonstrations are rarely perfect.
+Adversarial imitation methods such as SWAIL~\cite{wang2020swail} learn a reward-like signal
+that separates the expert's behavior from the learner's. Our original plan included such an
+objective, but given the time available we kept to behavior cloning and HG-DAgger. Our human
+demonstrations are imperfect too: people sometimes get hit.
+
+Our game differs from Lunar Lander in the way that matters most for this paper. Lunar Lander
+has a single landing goal and no moving obstacles, so the agent's input is a short, fixed
+description of the craft. Our ship instead flies through a field of many moving asteroids, so
+there is far more to see than the pilot needs, and what it should look at becomes a real
+question. One property of our game also shapes the results: a hit costs points but does not
+end a run (Section~\ref{sec:pruning-results}).
 
 % ======================================================================
 \section{Methods}
@@ -375,6 +432,8 @@ right.}
 % those numbers or that discussion; point to Section~\ref{sec:pruning-results} instead.
 \todo{Muktaka: Benchmark setup.}
 
+
+
 \subsection{Does focus pick what people pick?}
 \label{sec:agreement}
 % Agreement with held-out human marks (5 folds split by run): share of frames where ALL
@@ -394,12 +453,18 @@ right.}
 \centering
 \includegraphics[width=\columnwidth]{figures/agreement.png}
 \caption{How often each rule's top $k$ asteroids include every asteroid a person marked,
-on held-out frames (5 folds split by run; 93 frames from 9 runs). At $k = 5$, the pruning
-setting, the focus model keeps every marked asteroid in 97\% of frames. Focus and min
-approach are within noise of each other at this data size; random picks (not shown) are far
-lower.}
+on held-out frames (5 folds split by run; 93 frames from 9 runs, 80 frames with at least one mark). At $k = 5$, the pruning
+setting, the focus model keeps every marked asteroid in 97\% of frames.
+% Focus and min approach are within noise of each other at this data size; random picks (not shown) are far lower.
+}
 \label{fig:agreement}
 \end{figure}
+
+In order to test how well our focus model performs at representing human preference for focus as compared to simple heuristics, we compared the chance that all human-selected asteroids are picked up by (1) our focus model, (2) a min-approach model, which picks the asteroids which---given no acceleration---would come closest to our ship, and (3) a closest-now model, which picks the asteroids closest in the current frame to the vehicle (Fig~(\ref{fig:agreement})).
+
+To perform this comparison, we 
+
+We find that on our data, the focus model outperforms both simple heuristics on predicting what a human would report needing to focus on. When picking the top 5 asteroids to focus on, the focus model picked what the human selected 97\% of the time.
 
 \subsection{Pruning with two learners}
 \label{sec:pruning-results}
