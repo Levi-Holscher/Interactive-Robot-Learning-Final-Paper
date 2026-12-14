@@ -112,6 +112,7 @@ only 2.1 hits per run, because hits do not end a run.
 \section{Related Work}
 \label{sec:related}
 % ~0.75 page. Group by idea, not paper by paper.
+Our work builds on the prior work in 3 areas: learning from human attention, learning from human corrections, and imitation in rotate-and-thrust games.
 
 \subsection{Learning from human attention}
 % AGIL [zhang2018agil]: eye gaze -> attention map -> imitation, Atari.
@@ -119,7 +120,10 @@ only 2.1 hits per run, because hits do not end a run.
 % ViSaRL [liang2024visarl]: human-annotated saliency guides visual RL.
 % Difference from us: they work on pixels and gaze; we have people MARK objects
 % (asteroids) on paused frames, and the inputs are object lists, not images.
+
 \todo{Adrian: Attention / saliency paragraph.}
+One of the useful signals for imitation learning is checking where human looks, i.e. what in the image they deem useful. A perfect example is AGIL \cite{zhang2018agil, zhang2019atarihead}, which predicts where people look when they play on ATARI, and uses that to wieght the image policy sees. ViSaRL \cite{liang2024visarl} uses this approach to learn saliency from human annotations, to guide visual RL. While these approaches use pixels for latency, we opted to use objects instead to fit our problem and pilot better. 
+ 
 
 \subsection{Learning from human corrections}
 % COACH [celemin2015coach]: corrective advice while the robot acts.
@@ -128,6 +132,8 @@ only 2.1 hits per run, because hits do not end a run.
 % the learner goes wrong; corrections are added to the training data.
 % Point to make: these two lines of work are usually studied apart; we combine them.
 \todo{Adrian: Corrections / interactive imitation paragraph.}
+
+Behavior cloning notoriously fails when faced with states that were not covered by given demonstrations. Hence, DAgger \cite{ross2011dagger} utilizes expert (human) labels for the states learner visits, and retraining on them. HG-Dagger \cite{kelly2019hgdagger} makes the annotation process more practical for people by having humans intervene only when learner makes mistakes, and only adds those corrected segments to the training data. We utilize this approach for the introduced game. There are many other
 
 \subsection{Imitation in rotate-and-thrust games}
 % Lunar Lander as an imitation test bed [rahtz2019interface], [wang2020swail]:
@@ -150,11 +156,37 @@ only 2.1 hits per run, because hits do not end a run.
 % Score: +1000 reach the top, -1000 wall, 0 timeout, -500 per hit.
 \todo{Muktaka: Game description.}
 
-As in Fig~\ref{fig:game} (a), a player controls a space vehicle that must make its way from the start position at the bottom of an asteroid field, past the horizontal green line at the top, without hitting the edges marked in red. The player tries to achieve this objective while minimizing collisions with asteroids and avoiding timing out (60 seconds). The secondary objectives of avoiding timing out and minimizing collisions are unknown to our learning algorithm, and our goal is to have good behavior around these secondary objectives emerge from data.
+As in Fig~\ref{fig:game} (a), a player controls a space vehicle that must make its way from the start position at the bottom of an asteroid field, past the horizontal green line at the top, without exiting the field via the sides or bottom (red edges) or timing out (60 seconds). The player controls a space vehicle via the left and right arrow keys and the spacebar. The left and right arrow keys adjust the heading of the spacecraft in even increments, and the spacebar produces a fixed amount of thrust up to a maximum speed. Hitting the sides or timing out terminates the game.
 
-The asteroids spawn from the margins with random sizes and velocities. These asteroids may collide elastically with each other or collide and pass through the vehicle. An asteroid that has collided with a vehicle can no longer collide with the vehicle again and becomes a ghost.
+While making their way to the top, the player must avoid colliding with the asteroids that traverse the field. These asteroids spawn from the margins with random sizes and velocities. These asteroids may collide elastically with each other or collide and pass through the player's vehicle. An asteroid that has collided with the vehicle can no longer collide with the vehicle again and becomes a ghost. Note that colliding with an asteroid, although undesirable, does not terminate the game.
 
-The player controls a space vehicle via the left and right arrow keys and the spacebar. The left and right arrow keys adjust the heading of the spacecraft in even increments, and the spacebar produces a fixed amount of thrust up to a maximum speed.
+For evaluation purposes only, upon termination, the player receives $+1000$ points to a successful run where the player reaches the top, $-1000$ points to a failed run where the player hits a red boundary, and $0$ points for a time out. $500$ points are deducted for each time a player collides with a new asteroid. Note that this score is not used as a training objective, but rather as a heuristic measurement tool of human and robot performance.
+
+
+
+\subsection{Human data}
+% Flying demonstrations: keyboard play, recorded every tick, easy difficulty. 126 runs
+% (Muktaka). Training uses "clean" runs only (at most 1 hit), which beat using more runs.
+% Recovery demos: 64 runs started near a wall (play.py --random-start, Levi), so the
+% pilot sees how to get away from walls; with wall inputs these raised success 62% -> 81%
+% on validation (5 pilots each).
+% Marks: see next subsection. 93 frames from 9 runs (Levi); 10 frames marked by two
+% people to measure agreement (same rocks 4/10, at least one in common 7/10).
+\todo{Muktaka: Demonstration data.}
+
+There are two modes of play used for data collection: (1) Demo collection, where a human demonstrates moving through the field end to end, and (2) Intervention collection, where a learned policy drives the player vehicle, and the human may take over and release control at any time.
+
+The game collects the states of every asteroid in the field, the state of the player's vehicle, and the keypress status (left arrow, right arrow, and spacebar) every tick, at a rate of 20~Hz.
+
+Demos (mode (1)) were collected in two scenarios (1) Normal start, where the player starts at a consistent start position near the bottom-center of the field with zero velocity and a uniformly random heading, and (2) Towards-wall start, where the player starts at a random position near an edge with a uniformly random heading and a random velocity with a component towards that edge. Scenario (2) was introduced to reduce the impact of covariate shift, where a trained policy would not be able to recover when the vehicle was hurtling towards an edge, a scenario not typically encountered in human data.
+
+126 runs were collected in scenario (1) by Muktaka Joshipura, with 41 runs succeeding with 0 collisions with asteroids and 38 runs succeeding with 1 asteroid collision. 64 runs were collected in scenario (2) by Levi Holscher, with 22 runs succeeding with 0 asteroid hits and 19 runs succeeding with one asteroid hit. Of these runs, only runs with at most 1 asteroid hits were used for seeding our models via behavior cloning.
+
+% From scenario (1), 93 frames were for which asteroids to focus on by Levi Holscher, and 10 frames were marked by Muktaka Joshipura, with 10 frames in common. This overlap gave us a preliminary idea of human agreement on focus: 4 out of 10 frames had full agreement on asteroids, while 7 out of 10 had agreement on at least one asteroid.
+
+\subsection{Pilot models}
+
+
 
 \begin{figure}[t]
 \centering
@@ -212,15 +244,7 @@ at its current velocity; the smallest of these; upward speed & 5 \\
 \end{tabular}
 \end{table}
 
-\subsection{Human data}
-% Flying demonstrations: keyboard play, recorded every tick, easy difficulty. 126 runs
-% (Muktaka). Training uses "clean" runs only (at most 1 hit), which beat using more runs.
-% Recovery demos: 64 runs started near a wall (play.py --random-start, Levi), so the
-% pilot sees how to get away from walls; with wall inputs these raised success 62% -> 81%
-% on validation (5 pilots each).
-% Marks: see next subsection. 93 frames from 9 runs (Levi); 10 frames marked by two
-% people to measure agreement (same rocks 4/10, at least one in common 7/10).
-\todo{Muktaka: Demonstration data.}
+
 
 \subsection{Pruning: choosing which asteroids the pilot sees}
 % THE IDEA BEING TESTED. Pruning = keep k of the 20 asteroid slots visible, hide the rest
@@ -351,6 +375,25 @@ right.}
 % Here: describe the reference rows (what they are, how they were run), but don't repeat
 % those numbers or that discussion; point to Section~\ref{sec:pruning-results} instead.
 \todo{Muktaka: Benchmark setup.}
+
+\begin{figure}[t]
+\centering
+% Pictures made by make_paper_figures.py in the code repo (a real frame of a human demo).
+\begin{minipage}[b]{0.48\columnwidth}\centering
+\includegraphics[height=6.2cm]{figures/game_full.png}\\[2pt]
+{\footnotesize (a) Whole field}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\columnwidth}\centering
+\includegraphics[height=6.2cm]{figures/game_pruned.png}\\[2pt]
+{\footnotesize (b) What a pruned pilot sees}
+\end{minipage}
+\caption{The asteroid game, and one moment of a human demonstration. (a) The ship (white,
+with its path so far and a line showing its velocity vector) attempts to reach the green
+goal line without crashing into the red side walls; grey circles are asteroids. (b) Close-up
+of the orange box: the focus model keeps the 5 asteroids ringed in green; the pilot does
+not see the faint outlined ones.}
+\label{fig:game}
+\end{figure}
 
 \subsection{Does focus pick what people pick?}
 \label{sec:agreement}
