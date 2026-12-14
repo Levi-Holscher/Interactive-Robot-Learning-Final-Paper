@@ -133,8 +133,7 @@ exposes a weakness of the task (Section~\ref{sec:pruning-results}).
 \label{sec:related}
 % ~0.75 page. Group by idea, not paper by paper.
 Our work builds on prior work in three areas: learning from human attention, learning from
-human corrections, and imitation in rotate-and-thrust games. The first two are mostly studied
-separately in the work below; our project combines them in a single game.
+human corrections, and imitation in rotate-and-thrust games. The first two are mostly studied. Our project combines them in a single game.
 
 \subsection{Learning from human attention}
 % AGIL [zhang2018agil]: eye gaze -> attention map -> imitation, Atari.
@@ -146,7 +145,7 @@ separately in the work below; our project combines them in a single game.
 A useful signal for imitation learning is where a person looks, i.e., what in a scene they
 find useful for deciding what to do. AGIL~\cite{zhang2018agil} records players' eye gaze
 while they play Atari games, trains a network to predict that gaze, and uses the predicted
-gaze map to weight the image the imitation policy sees, which helps the policy predict the
+gaze map to weight the image the imitation policy sees. This helps the policy predict the
 player's actions. The gaze and demonstration data behind this line of work were released as
 Atari-HEAD~\cite{zhang2019atarihead}, which records gaze together with every action the
 player takes. ViSaRL~\cite{liang2024visarl} brings the same idea to visual reinforcement
