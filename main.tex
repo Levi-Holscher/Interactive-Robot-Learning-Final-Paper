@@ -109,8 +109,10 @@ only 2.1 hits per run, because hits do not end a run.
 
 Robots that utilize imitation learning often see far more than what matters for the task. A perfect example is the food delivery robots students may see on campus every day. While there are a lot of students passing through the busy areas of the campus, only a few are on the colliding path. Thus, to ensure good results the robot must learn which objects are important and which ones are irrelevant. In the context of imitation learning, this problem comes down to being able to learn which parts of the scene a human pays attention to.
 While demonstrations show what a person did, they do not show what they were paying attention to. With limited data, a learner may latch onto objects that merely happened to be present, which are not always the objects behind the action the human chose. People narrow their attention naturally: a driver or pilot knows which things matter now and only looks at those, and chess players start with the moves that seem most intuitive to them and then branch out.
+
 In this paper, we test whether a robot learner benefits from a similar narrowing when people tell it directly what matters. Our test bed is a simplified game in which a pilot flies a spaceship through a region of moving asteroids (Fig.~\ref{fig:game_display}), to achieve a certain vertical distance (moving out of region means losing the game).
 In this study, people provide two kinds of data: flying demonstrations (actual games they played) and focus marks that let a person select asteroids in a frozen frame of a demonstration which are relevant for the next move. A small focus model learns from these marks to score each of the 20 nearest asteroids and prunes them down to 5. Because our pilot sees a list of asteroid objects instead of an image, a human mark applies directly to one input, and we can compare the focus model with simple rules that need no human data, i.e. keeping the 5 asteroids that are closest now, the 5 that will pass closest to the ship, or 5 at random.
+
 A pruning rule can only matter if the pilot reacts to what it sees. We therefore test every rule with two learners. Behavior cloning copies the demonstrations directly, while HG-DAgger~\cite{kelly2019hgdagger} lets a person take over while the pilot flies, and the pilot learns what to do in the situations its own mistakes lead to.
 Our contributions are:
 \begin{itemize}
@@ -385,15 +387,14 @@ A neural network with 193 inputs (Table~\ref{tab:inputs}), one hidden layer of 6
 % the corrections were collected while the pilot saw every asteroid, so this is "pruned
 % pilots trained on the HG-DAgger data", not a separate correction run per rule.
 
-Because behavior cloning only sees states that the human demonstrators visit, covariate shift is inevitable, with the robot pilot gradually making poorer and poorer decisions as it drifts into states it has not seen, and thus receiving less useful data from those states in a positive feedback loop. This effect is mitigated by the HG-DAgger method, performed as follows:
+Because behavior cloning only sees states that the human demonstrators visit, covariate shift is inevitable, with the robot pilot gradually making poorer and poorer decisions as it drifts into states it has not seen, where its errors compound. This effect is mitigated by the HG-DAgger method, performed as follows:
 
-1. A baseline behavior cloning pilot is established, using the method outlined above.
-
-2. A person watches it fly on a demo run, and at any time can press a key (or keys) to take over control of the ship. Upon release of keys, the bot resumes control.
-
-3. Only corrective human action frames were fed into the training data. The frames under bot pilot control were discarded.
-
-4. Because anticipating and correcting the bot pilot's behavior was at times more difficult, training runs could optionally be discarded at the human's discretion in cases where the human determined their override commands were poor, particularly when such a correction resulted in several crashes likely to confuse the model.
+\begin{enumerate}
+\item A baseline behavior cloning pilot is established, using the method outlined above.
+\item A person watches it fly on a demo run, and at any time can press a key (or keys) to take over control of the ship. Upon release of keys, the bot resumes control.
+\item Only corrective human action frames were fed into the training data. The frames under bot pilot control were discarded.
+\item Because anticipating and correcting the bot pilot's behavior was at times more difficult, training runs could optionally be discarded at the human's discretion in cases where the human determined their override commands were poor, particularly when such a correction resulted in several crashes likely to confuse the model.
+\end{enumerate}
 
 A few notes about the above procedure. First, no option existed for ``coast''/no key press during this time. This was somewhat of an oversight, but practically it rarely mattered, as coasting was often the bot pilot's behavior after a required corrective action. Second, the demo runs/corrections were all performed at half speed, giving the human expert extra time to analyze and react to the situation, improving demonstration quality.
 
@@ -493,9 +494,11 @@ is best. Dashed lines: scripted autopilot and human demonstrations (other fields
 \label{fig:main}
 \end{figure}
 
+All learned pilots and the autopilot fly the same 100 held-out test fields, which were never used for demonstrations or tuning and were run once. The same seed gives the same asteroid field whatever the pilot does, so every condition faces identical fields. The pruned HG-DAgger rows were run after the main test run, with settings fixed beforehand.
+
 In order to test how well raw behavior cloning on the base demos and HG-DAgger could derive a good policy as compared to (1) the demonstrating humans in the base demos and (2) a simple autopilot that simply turns to point up then charges to the finish ignoring asteroids, we performed the following benchmark:
 
-For behavior cloning on the demos, we trained the model with 10 different initialization and data-order seeds for 15 epochs and determined the 95\% confidence interval for the score by our scoring mechanism. For our HG-DAgger method, we performed 3 rounds of training, using 10 different seeds for the final round. We determined the score distribution for all focusing strategies (all 20 nearest, using our focus model, min approach, closest now, and picking random asteroids). The results are detailed in Fig.~\ref{fig:main}. All learned pilots and the autopilot fly the same 100 held-out test fields, which were never used for demonstrations or tuning and were run once. The same seed gives the same asteroid field whatever the pilot does, so every condition faces identical fields. The pruned HG-DAgger rows were run after the main test run, with settings fixed beforehand.
+For behavior cloning on the demos, we trained the model with 10 different initialization and data-order seeds for 15 epochs and determined the 95\% confidence interval for the score by our scoring mechanism. For our HG-DAgger method, we performed 3 rounds of training, using 10 different seeds for the final round. We determined the score distribution for all focusing strategies (all 20 nearest, using our focus model, min approach, closest now, and picking random asteroids). The results are detailed in Fig.~\ref{fig:main}.
 
 
 
@@ -518,7 +521,7 @@ For behavior cloning on the demos, we trained the model with 10 different initia
 \includegraphics[width=\columnwidth]{figures/agreement.png}
 \caption{How often each rule's top $k$ asteroids include every asteroid a person marked,
 on held-out frames (5 folds split by run; 93 frames from 9 runs, 80 frames with at least one mark). At $k = 5$, the pruning
-setting, the focus model keeps every marked asteroid in 97\% of frames.
+setting, the focus model keeps every marked asteroid in 97\% of frames. Random picks (not shown) are far lower.
 % Focus and min approach are within noise of each other at this data size; random picks (not shown) are far lower.
 }
 \label{fig:agreement}
@@ -541,7 +544,7 @@ We find that on our data, the focus model clearly beats closest now (97\% vs 81\
 % focus > min approach > closest now > random, the same order as their agreement with
 % human marks. Four comparisons on rows added after the main run: suggestive, not proof.
 % Pruned behavior-cloning pilots are slow (37-41 s to cross vs 26 s).
-With behavior cloning, seeing all 20 nearest asteroids is best (Table~\ref{tab:main}, Fig.~\ref{fig:main}), as it performed best in our ``Score'' metric, created to characterize the overall performance of a single game: pilots earned 1000 points for successfully reaching the goal, lost 500 points for hitting an asteroid, and lost 1000 points for crashing into a wall (which also ended the run). Seeing all 20 asteroids resulted in a success rate near or above any of the pruning methods (80\% vs.\ 75--85\%), while taking far fewer asteroid hits per run (2.74 vs.\ 3.57--4.11). It does crash into walls at a higher rate than the other models (18\% vs.\ 2--10\%), but its strong asteroid avoidance overcomes this drawback when considering overall score ($-745 \pm 70$ vs.\ $-1073$ to $-1220$). The focus pilot performed best of the pruning models by a small margin ($-1073 \pm 115$ vs.\ $-1106 \pm 150$ for closest now, intervals overlapping) and did the best at avoiding asteroid hits (3.57 per run), but failed to outscore the unpruned pilot. The random pruning pilot had the highest success rate (85\%) and the fewest wall crashes (2\%), but at the cost of far more asteroid hits per run (4.11): it did not learn the nuance of avoiding asteroids as well, and likely focused mostly on heading the ship towards the goal, regardless of taking damage. All of the pruned pilots learned to fly with more care than the unpruned pilot, as seen in the average time per game: in successful runs, pruned pilots reached the goal in 37--41 seconds on average, vs.\ the unpruned pilot's 26 seconds, and they ran out the 60-second clock far more often (9--18\% of runs vs.\ 1.5\%).
+With behavior cloning, seeing all 20 nearest asteroids scores best (Table~\ref{tab:main}, Fig.~\ref{fig:main}). Seeing all 20 asteroids resulted in a success rate near or above any of the pruning methods (80\% vs.\ 75--85\%), while taking far fewer asteroid hits per run (2.74 vs.\ 3.57--4.11). It does crash into walls at a higher rate than the other models (18\% vs.\ 2--10\%), but its strong asteroid avoidance overcomes this drawback when considering overall score ($-745 \pm 70$ vs.\ $-1073$ to $-1220$). The focus pilot performed best of the pruning models by a small margin ($-1073 \pm 115$ vs.\ $-1106 \pm 150$ for closest now, intervals overlapping) and did the best at avoiding asteroid hits (3.57 per run), but failed to outscore the unpruned pilot. The random pruning pilot had the highest success rate (85\%) and the fewest wall crashes (2\%), but at the cost of far more asteroid hits per run (4.11): it did not learn the nuance of avoiding asteroids as well, and likely focused mostly on heading the ship towards the goal, regardless of taking damage. All of the pruned pilots learned to fly with more care than the unpruned pilot, as seen in the average time per game: in successful runs, pruned pilots reached the goal in 37--41 seconds on average, vs.\ the unpruned pilot's 26 seconds, and they ran out the 60-second clock far more often (9--18\% of runs vs.\ 1.5\%).
 
 With HG-DAgger as the learning algorithm, the picture changes, and the top-5 focus pilot becomes the best overall (Table~\ref{tab:main}, Fig.~\ref{fig:main}). It scored $-273 \pm 49$ with a 98\% success rate, compared to $-340 \pm 40$ for the HG-DAgger pilot that sees all 20 asteroids, and it outscored that pilot on 9 of the 10 training seeds (paired difference $+66 \pm 41$). The pruning rules also separate with this learner, ranking focus, min approach, closest now, and random ($-273$, $-371$, $-425$, and $-620$), the same order as their agreement with human marks (Section~\ref{sec:agreement}). The focus version of pruning specifically shows its value here, as each of its 10 pilots outscored the randomly pruned pilot trained with the same seed ($+346 \pm 96$). These results are encouraging, but it should be mentioned again that the pruned HG-DAgger pilots were tested after the main test run, with their settings fixed beforehand, and that they reuse the corrections collected while the pilot saw all 20 asteroids. Collecting a separate round of corrections for each pruning rule was cut as a scope reduction on human data gathering, so this is suggestive evidence, but not proof, that focus pruning helps an HG-DAgger pilot in this game.
 
@@ -656,9 +659,9 @@ ticks as there were corrections does not help; the corrections do.}
 %    objective, recovering a reward function, harder difficulty.
 Ultimately, having the pilot focus on a subset of the asteroids only matters when the pilot knows how to react to those asteroids. In the pruned behavior cloning trials, only 3--5\% of the runs were hit-free, so which asteroids are hidden doesn't affect performance much: every pruning rule costs about one extra hit per run, and the rules score within noise of each other (Section~\ref{sec:pruning-results}). The human corrections, however, show focused examples of the ship avoiding wall crashes and dodging around asteroids, so the pilot learns how to react when it gets in those situations (Section~\ref{sec:dagger-results}). As the pilot learns to act in these particular situations, the choice of which asteroids it sees starts to matter, and the rules rank in the same order as their agreement with the human focus marks (Section~\ref{sec:agreement}). The human corrections and the human focus marks work together to improve the focus pilot's navigation.
 
-These results come with several limitations.
+\subsection*{Limitations}
 
-The most important one is that our task rewards
+The most important limitation is that our task rewards
 ignoring asteroids. A hit costs points but does not end a run, so a scripted autopilot that
 simply points the ship up and thrusts, without looking at any asteroid, scores better than
 every learned pilot (Section~\ref{sec:pruning-results}). In this game, a pilot can therefore
@@ -679,9 +682,8 @@ corrections for each pruning rule, with a person correcting the pilot that actua
 5 asteroids. All corrections also come from one person, flying at half speed, so they may not
 reflect how other people would correct the pilot.
 
-Third, the human focus signal is small and comes from one person. The focus model is trained
-on 93 marked frames from 9 runs, all marked by the same person. On 10 frames that a second
-person also marked, the two chose exactly the same asteroids in only 4 frames and shared at
+Third, the human focus signal is small and comes mostly from one person. The focus model is trained
+on 103 marked frames from 9 runs: 93 marked by one person, and 10 of those also marked by a second person. On those 10 frames, the two chose exactly the same asteroids in only 4 frames and shared at
 least one asteroid in 7, so people themselves disagree about which asteroids matter; most often,
 one person marked one extra asteroid that the other left out. The focus model's agreement with
 human marks is also within noise of the min approach rule, which keeps the asteroids that will
