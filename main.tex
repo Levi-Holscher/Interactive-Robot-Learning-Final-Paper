@@ -106,7 +106,6 @@ only 2.1 hits per run, because hits do not end a run.
 %       (HG-DAgger), where the rules rank like their agreement with human marks;
 %    4. an honest negative: a scripted pilot that ignores asteroids still does best,
 %       which exposes a weakness of the task (hits do not end a run).
-\todo{Adrian: Introduction.}
 
 Robots that utilize imitation learning often see far more than what matters for the task. A perfect example is the food delivery robots students may see on campus every day. While there are a lot of students passing through the busy areas of the campus, only a few are on the colliding path. Thus, to ensure good results the robot must learn which objects are important and which ones are irrelevant. In the context of imitation learning, this problem comes down to being able to learn which parts of the scene a human pays attention to.
 While demonstrations show what a person did, they do not show what they were paying attention to. Combined with often limited data learner can perceive, it can only latch onto objects that merely happened to be present, which is not always the same as the objects that are core to the action that human chose. People narrow their attention naturally: a driver or pilot know which things matter now and only look at those, chess players will start by looking at the moves that are the most intuitive to them and then branch out. 
@@ -142,7 +141,6 @@ separately in the work below; our project combines them in a single game.
 % Difference from us: they work on pixels and gaze; we have people MARK objects
 % (asteroids) on paused frames, and the inputs are object lists, not images.
 
-\todo{Adrian: Attention / saliency paragraph.}
 A useful signal for imitation learning is where a person looks, i.e., what in a scene they
 find useful for deciding what to do. AGIL~\cite{zhang2018agil} records players' eye gaze
 while they play Atari games, trains a network to predict that gaze, and uses the predicted
@@ -173,7 +171,6 @@ the asteroids that are closest now or the ones that will pass closest
 % DAgger [ross2011dagger] and HG-DAgger [kelly2019hgdagger]: the human takes over when
 % the learner goes wrong; corrections are added to the training data.
 % Point to make: these two lines of work are usually studied apart; we combine them.
-\todo{Adrian: Corrections / interactive imitation paragraph.}
 
 Behavior cloning often fails in states that the demonstrations did not cover: small errors
 take the learner off the demonstrated path, and from there its errors compound.
@@ -200,7 +197,6 @@ with one that has also been corrected (Section~\ref{sec:results}).
 \subsection{Imitation in rotate-and-thrust games}
 % Lunar Lander as an imitation test bed [rahtz2019interface], [wang2020swail]:
 % human demos there are usually imperfect, like ours.
-\todo{Adrian: Closest test beds paragraph.}
 
 The closest common test bed to our game is Lunar Lander, where a craft is steered with a main
 engine and rotation much like our ship. It is a common small test bed for imitation and
@@ -660,7 +656,7 @@ ticks as there were corrections does not help; the corrections do.}
 %    objective, recovering a reward function, harder difficulty.
 Ultimately, having the pilot focus on a subset of the asteroids only matters when the pilot knows how to react to those asteroids. In the pruned behavior cloning trials, only 3--5\% of the runs were hit-free, so which asteroids are hidden doesn't affect performance much: every pruning rule costs about one extra hit per run, and the rules score within noise of each other (Section~\ref{sec:pruning-results}). The human corrections, however, show focused examples of the ship avoiding wall crashes and dodging around asteroids, so the pilot learns how to react when it gets in those situations (Section~\ref{sec:dagger-results}). As the pilot learns to act in these particular situations, the choice of which asteroids it sees starts to matter, and the rules rank in the same order as their agreement with the human focus marks (Section~\ref{sec:agreement}). The human corrections and the human focus marks work together to improve the focus pilot's navigation.
 
-These results come with several limitations. \todo{Adrian: Limitations.}
+These results come with several limitations.
 
 The most important one is that our task rewards
 ignoring asteroids. A hit costs points but does not end a run, so a scripted autopilot that
