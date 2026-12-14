@@ -363,7 +363,20 @@ right.}
 %   random       ~.05 ... ~.45
 % Focus vs min approach is within noise at this data size. Human-human agreement
 % (same rocks 4/10 frames) as a rough ceiling.
+% Figure: Fig.~\ref{fig:agreement} (same numbers as slide 5; made by make_agreement_figure.py
+% in the code repo). Mention it in the text.
 \todo{Muktaka: Focus agreement results.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/agreement.png}
+\caption{How often each rule's top $k$ asteroids include every asteroid a person marked,
+on held-out frames (5 folds split by run; 93 frames from 9 runs). At $k = 5$, the pruning
+setting, the focus model keeps every marked asteroid in 97\% of frames. Focus and min
+approach are within noise of each other at this data size; random picks (not shown) are far
+lower.}
+\label{fig:agreement}
+\end{figure}
 
 \subsection{Pruning with two learners}
 \label{sec:pruning-results}

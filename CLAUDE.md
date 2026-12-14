@@ -127,7 +127,7 @@ before anyone (or Claude) edits the .pptx with a script.
   `results/final_test_dagger_pruned.csv`, `docs/focus_experiments.md`). Score = +1000 for
   reaching the top, −1000 for a wall, −500 per hit; prefer hits and success rate in prose.
 - Refer to figures and tables with `\ref`, never a typed number: labels are `fig:game`,
-  `tab:inputs`, `fig:pipeline`, `tab:main`, `fig:main`, `fig:dagger`, `sec:intro`,
+  `tab:inputs`, `fig:pipeline`, `fig:agreement`, `tab:main`, `fig:main`, `fig:dagger`, `sec:intro`,
   `sec:related`, `sec:methods`, `sec:results`, `sec:discussion`, `sec:conclusion`.
 - Plain language and plain method names (behavior cloning, HG-DAgger, focus model); write
   t* and d_min as in the existing text.
