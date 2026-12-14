@@ -162,47 +162,24 @@ the asteroids that are closest now or the ones that will pass closest
 % the learner goes wrong; corrections are added to the training data.
 % Point to make: these two lines of work are usually studied apart; we combine them.
 
-Behavior cloning often fails in states that the demonstrations did not cover: small errors
-take the learner off the demonstrated path, and from there its errors compound.
-DAgger~\cite{ross2011dagger} addresses this by running the learner, having an expert label
-the states it actually visits, and retraining on the combined data. Labeling every state is
-tiring for a person, so HG-DAgger~\cite{kelly2019hgdagger} lets the human take over only when
-the learner goes wrong; only those corrected segments are added to the training data. We use
+Behavior cloning often fails in states that the demonstrations did not cover - small errors take the learner off the demonstrated path, and from there its errors compound. DAgger~\cite{ross2011dagger} addresses this by running the learner, having an expert label the states it actually visits, and retraining on the combined data. Labeling every state is tiring for a person, so HG-DAgger~\cite{kelly2019hgdagger} lets the human take over only when the learner goes wrong. We use
 HG-DAgger as our second learner: a person takes over the flying pilot, and the corrections
 retrain it.
 
-Other work lets people correct an agent in other forms. In COACH~\cite{celemin2015coach}, a
-person gives corrective advice on continuous actions (more or less of an action) while the
-agent runs, and the policy is updated online. LIFI~\cite{hedlund2025lifi} is closest to our
-aim: a user intervenes when the robot's behavior goes against their expectations, the robot
-learns an interpretable feature that explains the failure, and it uses that feature to adjust
-its policy. In a study with 48 participants on household manipulation tasks, adding features
-this way improved task performance as well as perceived workload, usability, and trust. In
-LIFI, one intervention both tells the robot that something went wrong and changes what it
-pays attention to. We instead keep these two signals apart: human marks on paused frames
-decide which asteroids the pilot sees, and human corrections decide how it flies. Keeping them
-separate lets us test the focus model both with a learner trained only on demonstrations and
+Other work allows people to correct an agent in other forms. In COACH~\cite{celemin2015coach}, a person gives corrective advice on continuous actions (more or less of an action) while the agent runs, and the policy is updated online. On the other hand, in LIFI~\cite{hedlund2025lifi} user intervenes when the robot's behavior goes against their expectations, the robot learns an interpretable feature that explains the failure, and it uses that feature to adjust its policy (overall the closest to our approach). In a study with 48 participants on household manipulation tasks, adding features
+this way improved task performance, as well as perceived workload, usability, and trust. In LIFI, an intervention tells the robot that something went wrong and changes what the model pays attention to. We instead keep these two signals apart. Human marks on paused frames
+decide which asteroids the pilot sees, and human corrections decide how it flies. Keeping them separate lets us test the focus model both with a learner trained only on demonstrations and
 with one that has also been corrected (Section~\ref{sec:results}).
 
 \subsection{Imitation in rotate-and-thrust games}
 % Lunar Lander as an imitation test bed [rahtz2019interface], [wang2020swail]:
 % human demos there are usually imperfect, like ours.
 
-The closest common test bed to our game is Lunar Lander, where a craft is steered with a main
-engine and rotation much like our ship. It is a common small test bed for imitation and
-human-in-the-loop learning~\cite{rahtz2019interface,wang2020swail}: it is cheap to simulate,
-people can play it, and it is hard enough that human demonstrations are rarely perfect.
-Adversarial imitation methods such as SWAIL~\cite{wang2020swail} learn a reward-like signal
-that separates the expert's behavior from the learner's. Our original plan included such an
-objective, but given the time available we kept to behavior cloning and HG-DAgger. Our human
-demonstrations are imperfect too: people sometimes get hit.
+The closest common test bed to our game is Lunar Lander, where a craft is steered with a main engine and rotation much like our ship. It is a common small test bed for imitation and human-in-the-loop learning~\cite{rahtz2019interface,wang2020swail}. Lunar Lander is cheap to simulate, people can play it, and it is hard enough that human demonstrations are rarely perfect.
+Adversarial imitation methods such as SWAIL~\cite{wang2020swail} learn a reward-like signal that separates the expert's behavior from the learner's. Our original plan included such an objective, but given the time available we kept to behavior cloning and HG-DAgger. Our human
+demonstrations are imperfect too, i.e. people sometimes get hit.
 
-Our game differs from Lunar Lander in the way that matters most for this paper. Lunar Lander
-has a single landing goal and no moving obstacles, so the agent's input is a short, fixed
-description of the craft. Our ship instead flies through a field of many moving asteroids, so
-there is far more to see than the pilot needs, and what it should look at becomes a real
-question. One property of our game also shapes the results: a hit costs points but does not
-end a run (Section~\ref{sec:pruning-results}).
+Our game differs from Lunar Lander in the way that matters most for this paper. Lunar Lander has a single landing goal and no moving obstacles, so the agent's input is a short, fixed description of the craft. Our ship instead flies through a field of many moving asteroids, so there is far more to see than the pilot needs. In that scenario, what the ship should look at becomes a real question. One property of our game also shapes the results - a hit costs points but does not end a run (Section~\ref{sec:pruning-results}).
 
 % ======================================================================
 \section{Methods}
@@ -650,56 +627,25 @@ Ultimately, having the pilot focus on a subset of the asteroids only matters whe
 \subsection*{Limitations}
 
 The most important limitation is that our task rewards
-ignoring asteroids. A hit costs points but does not end a run, so a scripted autopilot that
-simply points the ship up and thrusts, without looking at any asteroid, scores better than
-every learned pilot (Section~\ref{sec:pruning-results}). In this game, a pilot can therefore
-do well without deciding which asteroids matter, which is exactly the skill the focus model is
-meant to support. This is also why we report hits and success rate alongside the score: they
-show how well a pilot avoids asteroids, which the score alone hides. A scoring rule that
-punishes hits more heavily, or a game that ends a run on the first hit, might favor pilots that
-pay attention to asteroids, but we have not tested this properly: the impact-speed score in
-Section~\ref{sec:pruning-results} was chosen after the results were known.
+ignoring asteroids. A hit costs points but does not end a run, so a scripted autopilot that simply points the ship up and thrusts, without looking at any asteroid, scores better than every learned pilot (Section~\ref{sec:pruning-results}). Therefore, in this game, a pilot can do well without deciding which asteroids matter, which is exactly what the focus model is meant to support. This is also the reason we report hits and success rate alongside the score - they
+show how well a pilot avoids asteroids (score alone could not tell you this). A scoring rule that punishes hits more heavily (or a game that ends a run on the first hit) might favor pilots that
+pay attention to asteroids, but we have not tested this properly (the impact-speed score in Section~\ref{sec:pruning-results} was chosen after the results were known).
 
-Second, the HG-DAgger result for pruning is suggestive, not proof. All corrections were
-recorded while the pilot saw all 20 asteroids, and the pruned pilots were trained on those
-same corrections. A pilot that sees only 5 asteroids makes different mistakes, so it was
-trained on corrections made for a different pilot. The four pruned HG-DAgger rows were also
-run after the main test run, although their settings were fixed beforehand and nothing was
-tuned (Section~\ref{sec:pruning-results}). A cleaner test would collect a separate round of
-corrections for each pruning rule, with a person correcting the pilot that actually sees only
-5 asteroids. All corrections also come from one person, flying at half speed, so they may not
-reflect how other people would correct the pilot.
+Second, the HG-DAgger result for pruning is purely suggestive. All corrections were recorded while the pilot saw all 20 asteroids, and the pruned pilots were trained on those same corrections. A pilot that sees only 5 asteroids makes different mistakes, therefore it needs to be trained on a pilot that also sees only 5 asteroids. The four pruned HG-DAgger rows were also run after the main test run, although their settings were fixed beforehand and nothing was tuned (Section~\ref{sec:pruning-results}). A cleaner test would collect a separate round of corrections for each pruning rule, with a person correcting the pilot that actually sees only 5 asteroids. Additionally, all corrections come from one person, so they may not be representative of how an average person would correct the learner.
 
-Third, the human focus signal is small and comes mostly from one person. The focus model is trained
-on 103 marked frames from 9 runs: 93 marked by one person, and 10 of those also marked by a second person. On those 10 frames, the two chose exactly the same asteroids in only 4 frames and shared at
-least one asteroid in 7, so people themselves disagree about which asteroids matter; most often,
-one person marked one extra asteroid that the other left out. The focus model's agreement with
-human marks is also within noise of the min approach rule, which keeps the asteroids that will
-pass closest to the ship (Section~\ref{sec:agreement}). Much of what the focus model learned
-may therefore be this geometry, rather than anything only a person would know. Telling the two
-apart would need more marked frames, from more people.
+Third, the human focus signal is small and comes mostly from one person (as mentioned in the last paragraph). The focus model is trained
+on 103 marked frames from 9 runs (93 marked by one person, and 10 of those also marked by a second person). On those 10 frames, the two chose exactly the same asteroids in only 4 frames and shared at
+least one asteroid in just 7, so even we disagree about which asteroids matter. Most often, one person marked one extra asteroid that the other left out. The focus model's agreement with
+human marks is also within noise of the min approach rule, which keeps the asteroids that will pass closest to the ship (Section~\ref{sec:agreement}). Therefore, much of what the focus model learned may be geometry, rather than anything only a person would know. Telling the two apart would need more marked frames, and from more people.
 
-Fourth, the demonstrations come from very few people. The 126 demonstration runs were all
-recorded by one person, and the 64 runs that start near a wall, which show the pilot how to get
-away from walls, by another. Training uses only the clean runs (winning runs with at most one hit), because they
-produced better pilots than using every run, which leaves even fewer examples. The pilots
-therefore copy a small number of flying styles, and the demonstrations rarely show how to
-recover after a mistake, which is the gap the corrections had to fill.
+Fourth, the demonstrations come from very few people. The 126 demonstration runs were all recorded by one person, and the 64 runs that start near a wall, which show the pilot how to get
+away from walls, by another. Training uses only the clean runs (winning runs with at most one hit) due to the need for "expert" demonstrations, which leaves even fewer examples. Therefore, the pilots copy a small number of flying styles, and the demonstrations rarely show how to recover after a mistake, which is the gap the corrections had to fill.
 
-Fifth, the scope is one game at one difficulty. Following the feedback on our proposal, all
-our claims are about this one game, and all data and tests use its easy difficulty. On easy,
-only 0.7\% of asteroids on course to hit the ship fall outside the 20 nearest; in the same
-check with a randomly flying ship, this rises to 10\% on medium and 12\% on hard. Denser fields
-would put more pressure on both the 20-asteroid input and the choice of 5, so choosing the
-right asteroids might matter more there, or might fail in ways we have not seen. We did not
-test this, and our results should not be read as holding for harder settings or other games.
+Fifth, the scope is one game at one difficulty. Following the feedback on our proposal, all our claims are about this one game, and all data and tests use its easy difficulty. On easy, only 0.7\% of asteroids on course to hit the ship fall outside the 20 nearest. In the same
+check with a randomly flying ship, this rises to 10\% on medium and 12\% on hard. Denser fields would put more pressure on both the 20-asteroid input and the choice of 5, so choosing the right asteroids might matter more there, or might fail in ways we have not seen. We did not test this, and our results should not be read as holding for harder settings or other games.
 
-Finally, the experiments have limited statistical power. Each condition has 10 pilots trained
-with different seeds, and several differences fall within the 95\% intervals over those
-pilots: under behavior cloning the pruning rules are within noise of each other, and focus and
-min approach are within noise in their agreement with human marks. Large differences, such as
-focus pruning against random pruning with HG-DAgger, are clear, but smaller ones, such as focus
-against min approach, would need more pilots and more marked frames to separate.
+Finally, the experiments have limited statistical power. Each condition has 10 pilots trained with different seeds, and several differences fall within the 95\% intervals over those
+pilots. Under behavior cloning the pruning rules are within noise of each other, while focus and min approach are within noise in their agreement with human marks. Large differences, such as focus pruning against random pruning with HG-DAgger, are clear, but smaller ones, such as focus against min approach, would need more pilots and more marked frames to separate.
 
 
 % ======================================================================
