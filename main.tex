@@ -432,7 +432,51 @@ right.}
 % those numbers or that discussion; point to Section~\ref{sec:pruning-results} instead.
 \todo{Muktaka: Benchmark setup.}
 
-In order to test how well our LfD system could derive a good policy as compared to (1) the demonstrating human and (2) a simple autopilot that simply turns to point up then charges to the finish ignoring asteroids, we performed the following comparison (Fig~(\ref{fig:}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=\columnwidth, height=6cm,
+    bar width=7pt,
+    ymin=-1500, ymax=400,
+    ylabel={Score (higher is better)},
+    symbolic x coords={all,focus,minapp,closest,random},
+    xtick=data,
+    xticklabels={All 20 nearest, Focus (ours), Min approach, Closest now, Random},
+    xticklabel style={font=\footnotesize, align=center, text width=1.3cm},
+    yticklabel style={font=\footnotesize},
+    enlarge x limits=0.15,
+    legend style={at={(0.5,1.02)}, anchor=south, legend columns=2, draw=none,
+                  font=\footnotesize},
+    axis x line*=bottom,
+    error bars/y dir=both, error bars/y explicit,
+]
+\addplot+[fill=gray!40, draw=gray!80!black, error bars/error bar style={black}]
+  coordinates {(all,-745) +- (0,70) (focus,-1073) +- (0,115) (minapp,-1196) +- (0,132)
+               (closest,-1106) +- (0,150) (random,-1220) +- (0,170)};
+\addplot+[fill=blue!55, draw=blue!70!black, error bars/error bar style={black}]
+  coordinates {(all,-340) +- (0,40) (focus,-273) +- (0,49) (minapp,-371) +- (0,73)
+               (closest,-425) +- (0,68) (random,-620) +- (0,104)};
+\legend{Behavior cloning, HG-DAgger}
+\draw[black!60, dashed] ({rel axis cs:0,0}|-{axis cs:all,-55})
+    -- ({rel axis cs:1,0}|-{axis cs:all,-55})
+    node[pos=0.98, anchor=south east, font=\scriptsize] {scripted autopilot};
+\draw[green!50!black, dashed] ({rel axis cs:0,0}|-{axis cs:all,254})
+    -- ({rel axis cs:1,0}|-{axis cs:all,254})
+    node[pos=0.98, anchor=south east, font=\scriptsize] {humans};
+\end{axis}
+\end{tikzpicture}
+\caption{Score on the 100 test fields by which asteroids the pilot sees, for both
+learners (95\% intervals over 10 pilots). With behavior cloning every pruning rule does
+about equally badly; with HG-DAgger the rules spread out, and the human-trained focus model
+is best. Dashed lines: scripted autopilot and human demonstrations (other fields).}
+\label{fig:main}
+\end{figure}
+
+In order to test how well raw behavioral cloning on the base dat, and our focus-informed models could derive a good policy as compared to (1) the demonstrating human and (2) a simple autopilot that simply turns to point up then charges to the finish ignoring asteroids, we performed the following benchmark.
+
+For our ``All 20 nearest'' model, we trained the model with 10 different initialization and data order seeds for 15 epochs and determined the 95\% confidence interval for the score by our scoring mechanism. (Fig~(\ref{fig:main})) For our HG-Dagger models
 
 
 
@@ -522,47 +566,7 @@ over runs. Reference rows: $\pm$ over fields.
 \end{minipage}
 \end{table*}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-    ybar,
-    width=\columnwidth, height=6cm,
-    bar width=7pt,
-    ymin=-1500, ymax=400,
-    ylabel={Score (higher is better)},
-    symbolic x coords={all,focus,minapp,closest,random},
-    xtick=data,
-    xticklabels={All 20 nearest, Focus (ours), Min approach, Closest now, Random},
-    xticklabel style={font=\footnotesize, align=center, text width=1.3cm},
-    yticklabel style={font=\footnotesize},
-    enlarge x limits=0.15,
-    legend style={at={(0.5,1.02)}, anchor=south, legend columns=2, draw=none,
-                  font=\footnotesize},
-    axis x line*=bottom,
-    error bars/y dir=both, error bars/y explicit,
-]
-\addplot+[fill=gray!40, draw=gray!80!black, error bars/error bar style={black}]
-  coordinates {(all,-745) +- (0,70) (focus,-1073) +- (0,115) (minapp,-1196) +- (0,132)
-               (closest,-1106) +- (0,150) (random,-1220) +- (0,170)};
-\addplot+[fill=blue!55, draw=blue!70!black, error bars/error bar style={black}]
-  coordinates {(all,-340) +- (0,40) (focus,-273) +- (0,49) (minapp,-371) +- (0,73)
-               (closest,-425) +- (0,68) (random,-620) +- (0,104)};
-\legend{Behavior cloning, HG-DAgger}
-\draw[black!60, dashed] ({rel axis cs:0,0}|-{axis cs:all,-55})
-    -- ({rel axis cs:1,0}|-{axis cs:all,-55})
-    node[pos=0.98, anchor=south east, font=\scriptsize] {scripted autopilot};
-\draw[green!50!black, dashed] ({rel axis cs:0,0}|-{axis cs:all,254})
-    -- ({rel axis cs:1,0}|-{axis cs:all,254})
-    node[pos=0.98, anchor=south east, font=\scriptsize] {humans};
-\end{axis}
-\end{tikzpicture}
-\caption{Score on the 100 test fields by which asteroids the pilot sees, for both
-learners (95\% intervals over 10 pilots). With behavior cloning every pruning rule does
-about equally badly; with HG-DAgger the rules spread out, and the human-trained focus model
-is best. Dashed lines: scripted autopilot and human demonstrations (other fields).}
-\label{fig:main}
-\end{figure}
+
 
 \subsection{Why the HG-DAgger pilot flies better}
 \label{sec:dagger-results}
@@ -635,6 +639,59 @@ ticks as there were corrections does not help; the corrections do.}
 Ultimately, having the pilot focus on a subset of the asteroids only matters when the pilot knows how to react to those asteroids. In the behavior cloning trials, only 2--4\% of the runs were hit-free, so which asteroids are hidden doesn't affect performance much: every pruning rule costs about one extra hit per run, and the rules score within noise of each other (Section~\ref{sec:pruning-results}). The human corrections, however, show focused examples of the ship avoiding wall crashes and dodging around asteroids, so the pilot learns how to react when it gets in those situations (Section~\ref{sec:dagger-results}). As the pilot learns to act in these particular situations, the choice of which asteroids it sees starts to matter, and the rules rank in the same order as their agreement with the human focus marks (Section~\ref{sec:agreement}). The human corrections and the human focus marks work together to improve the focus pilot's navigation.
 
 These results come with several limitations. \todo{Adrian: Limitations.}
+
+The most important one is that our task rewards
+ignoring asteroids. A hit costs points but does not end a run, so a scripted autopilot that
+simply points the ship up and thrusts, without looking at any asteroid, scores better than
+every learned pilot (Section~\ref{sec:pruning-results}). In this game, a pilot can therefore
+do well without deciding which asteroids matter, which is exactly the skill the focus model is
+meant to support. This is also why we report hits and success rate alongside the score: they
+show how well a pilot avoids asteroids, which the score alone hides. A scoring rule that
+punishes hits more heavily, or a game that ends a run on the first hit, might favor pilots that
+pay attention to asteroids, but we have not tested this properly: the impact-speed score in
+Section~\ref{sec:pruning-results} was chosen after the results were known.
+
+Second, the HG-DAgger result for pruning is suggestive, not proof. All corrections were
+recorded while the pilot saw all 20 asteroids, and the pruned pilots were trained on those
+same corrections. A pilot that sees only 5 asteroids makes different mistakes, so it was
+trained on corrections made for a different pilot. The four pruned HG-DAgger rows were also
+run after the main test run, although their settings were fixed beforehand and nothing was
+tuned (Section~\ref{sec:dagger-results}). A cleaner test would collect a separate round of
+corrections for each pruning rule, with a person correcting the pilot that actually sees only
+5 asteroids. All corrections also come from one person, flying at half speed, so they may not
+reflect how other people would correct the pilot.
+
+Third, the human focus signal is small and comes from one person. The focus model is trained
+on 93 marked frames from 9 runs, all marked by the same person. On 10 frames that a second
+person also marked, the two chose exactly the same asteroids in only 4 frames and shared at
+least one asteroid in 7, so people themselves disagree about which asteroids matter; most often,
+one person marked one extra asteroid that the other left out. The focus model's agreement with
+human marks is also within noise of the min approach rule, which keeps the asteroids that will
+pass closest to the ship (Section~\ref{sec:agreement}). Much of what the focus model learned
+may therefore be this geometry, rather than anything only a person would know. Telling the two
+apart would need more marked frames, from more people.
+
+Fourth, the demonstrations come from very few people. The 126 demonstration runs were all
+recorded by one person, and the 64 runs that start near a wall, which show the pilot how to get
+away from walls, by another. Training uses only the clean runs (at most one hit), because they
+produced better pilots than using every run, which leaves even fewer examples. The pilots
+therefore copy a small number of flying styles, and the demonstrations rarely show how to
+recover after a mistake, which is the gap the corrections had to fill.
+
+Fifth, the scope is one game at one difficulty. Following the feedback on our proposal, all
+our claims are about this one game, and all data and tests use its easy difficulty. On easy,
+only 0.7\% of asteroids on course to hit the ship fall outside the 20 nearest; in the same
+check with a randomly flying ship, this rises to 10\% on medium and 12\% on hard. Denser fields
+would put more pressure on both the 20-asteroid input and the choice of 5, so choosing the
+right asteroids might matter more there, or might fail in ways we have not seen. We did not
+test this, and our results should not be read as holding for harder settings or other games.
+
+Finally, the experiments have limited statistical power. Each condition has 10 pilots trained
+with different seeds, and several differences fall within the 95\% intervals over those
+pilots: under behavior cloning the pruning rules are within noise of each other, and focus and
+min approach are within noise in their agreement with human marks. Large differences, such as
+focus pruning against random pruning with HG-DAgger, are clear, but smaller ones, such as focus
+against min approach, would need more pilots and more marked frames to separate.
 
 
 % ======================================================================
