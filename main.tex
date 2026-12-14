@@ -376,25 +376,6 @@ right.}
 % those numbers or that discussion; point to Section~\ref{sec:pruning-results} instead.
 \todo{Muktaka: Benchmark setup.}
 
-\begin{figure}[t]
-\centering
-% Pictures made by make_paper_figures.py in the code repo (a real frame of a human demo).
-\begin{minipage}[b]{0.48\columnwidth}\centering
-\includegraphics[height=6.2cm]{figures/game_full.png}\\[2pt]
-{\footnotesize (a) Whole field}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.48\columnwidth}\centering
-\includegraphics[height=6.2cm]{figures/game_pruned.png}\\[2pt]
-{\footnotesize (b) What a pruned pilot sees}
-\end{minipage}
-\caption{The asteroid game, and one moment of a human demonstration. (a) The ship (white,
-with its path so far and a line showing its velocity vector) attempts to reach the green
-goal line without crashing into the red side walls; grey circles are asteroids. (b) Close-up
-of the orange box: the focus model keeps the 5 asteroids ringed in green; the pilot does
-not see the faint outlined ones.}
-\label{fig:game}
-\end{figure}
-
 \subsection{Does focus pick what people pick?}
 \label{sec:agreement}
 % Agreement with held-out human marks (5 folds split by run): share of frames where ALL
